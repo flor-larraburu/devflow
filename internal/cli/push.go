@@ -11,7 +11,7 @@ import (
 )
 
 func newPushCmd() *cobra.Command {
-	var target, remote string
+	var target, remote, newBranch string
 
 	cmd := &cobra.Command{
 		Use:   "push",
@@ -25,13 +25,43 @@ func newPushCmd() *cobra.Command {
 				remote = cfg.Defaults.Remote
 			}
 
-			branch, err := git.CurrentBranch()
+			currentBranch, err := git.CurrentBranch()
 			if err != nil {
 				return err
 			}
-			if branch == "HEAD" || branch == "" {
+			if currentBranch == "HEAD" || currentBranch == "" {
 				return fmt.Errorf("no se pudo determinar la rama actual (HEAD detached?)")
 			}
+
+			branch := currentBranch
+			if newBranch != "" {
+				if newBranch == target {
+					return fmt.Errorf("--branch (%s) no puede ser igual a --target", newBranch)
+				}
+				if newBranch == currentBranch {
+					return fmt.Errorf("--branch (%s) es igual a la rama actual; omite --branch", newBranch)
+				}
+				exists, err := git.LocalBranchExists(newBranch)
+				if err != nil {
+					return err
+				}
+				if exists {
+					return fmt.Errorf("la rama local %s ya existe", newBranch)
+				}
+				remoteExists, err := git.RemoteBranchExists(remote, newBranch)
+				if err != nil {
+					return fmt.Errorf("comprobando %s/%s: %w", remote, newBranch, err)
+				}
+				if remoteExists {
+					return fmt.Errorf("la rama remota %s/%s ya existe", remote, newBranch)
+				}
+				fmt.Printf("→ Creando rama %s desde %s\n", newBranch, currentBranch)
+				if err := git.CheckoutNewBranch(newBranch); err != nil {
+					return fmt.Errorf("git checkout -b %s falló: %w", newBranch, err)
+				}
+				branch = newBranch
+			}
+
 			if branch == target {
 				return fmt.Errorf("la rama actual (%s) es la misma que --target", branch)
 			}
@@ -76,6 +106,7 @@ func newPushCmd() *cobra.Command {
 
 	cmd.Flags().StringVarP(&target, "target", "t", "", "rama destino de la MR (requerido)")
 	cmd.Flags().StringVarP(&remote, "remote", "r", "", "remote de git (default: el de la config, normalmente origin)")
+	cmd.Flags().StringVarP(&newBranch, "branch", "b", "", "crea esta rama nueva desde HEAD, hace checkout y la usa como source de la MR")
 	_ = cmd.MarkFlagRequired("target")
 	return cmd
 }

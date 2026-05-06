@@ -27,6 +27,35 @@ func CurrentBranch() (string, error) {
 	return run("rev-parse", "--abbrev-ref", "HEAD")
 }
 
+// LocalBranchExists devuelve true si la rama existe en el repo local.
+func LocalBranchExists(name string) (bool, error) {
+	cmd := exec.Command("git", "show-ref", "--verify", "--quiet", "refs/heads/"+name)
+	if err := cmd.Run(); err != nil {
+		if ee, ok := err.(*exec.ExitError); ok && ee.ExitCode() == 1 {
+			return false, nil
+		}
+		return false, fmt.Errorf("git show-ref refs/heads/%s: %w", name, err)
+	}
+	return true, nil
+}
+
+// RemoteBranchExists comprueba si <remote>/<name> existe consultando al remoto.
+func RemoteBranchExists(remote, name string) (bool, error) {
+	cmd := exec.Command("git", "ls-remote", "--exit-code", "--heads", remote, name)
+	if err := cmd.Run(); err != nil {
+		if ee, ok := err.(*exec.ExitError); ok && ee.ExitCode() == 2 {
+			return false, nil
+		}
+		return false, fmt.Errorf("git ls-remote %s %s: %w", remote, name, err)
+	}
+	return true, nil
+}
+
+// CheckoutNewBranch crea `name` desde HEAD y hace checkout.
+func CheckoutNewBranch(name string) error {
+	return streamGit("checkout", "-b", name)
+}
+
 func GetRemoteURL(remote string) (string, error) {
 	return run("remote", "get-url", remote)
 }
