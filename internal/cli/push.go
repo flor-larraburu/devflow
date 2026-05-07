@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/spf13/cobra"
 
@@ -11,12 +12,23 @@ import (
 )
 
 func newPushCmd() *cobra.Command {
-	var target, remote, newBranch string
+	var target, remote, newBranch, description, descriptionFile string
 
 	cmd := &cobra.Command{
 		Use:   "push",
 		Short: "git push + crear MR hacia la rama destino",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if description != "" && descriptionFile != "" {
+				return fmt.Errorf("--description y --description-file son mutuamente excluyentes")
+			}
+			if descriptionFile != "" {
+				data, err := os.ReadFile(descriptionFile)
+				if err != nil {
+					return fmt.Errorf("leyendo --description-file: %w", err)
+				}
+				description = string(data)
+			}
+
 			cfg, err := config.Load()
 			if err != nil {
 				return err
@@ -95,7 +107,7 @@ func newPushCmd() *cobra.Command {
 				title = fmt.Sprintf("%s → %s", branch, target)
 			}
 
-			mr, err := client.CreateMR(projectPath, branch, target, title)
+			mr, err := client.CreateMR(projectPath, branch, target, title, description)
 			if err != nil {
 				return err
 			}
@@ -107,6 +119,8 @@ func newPushCmd() *cobra.Command {
 	cmd.Flags().StringVarP(&target, "target", "t", "", "rama destino de la MR (requerido)")
 	cmd.Flags().StringVarP(&remote, "remote", "r", "", "remote de git (default: el de la config, normalmente origin)")
 	cmd.Flags().StringVarP(&newBranch, "branch", "b", "", "crea esta rama nueva desde HEAD, hace checkout y la usa como source de la MR")
+	cmd.Flags().StringVarP(&description, "description", "d", "", "descripción de la MR")
+	cmd.Flags().StringVarP(&descriptionFile, "description-file", "F", "", "lee la descripción de la MR desde un archivo (útil para descripciones largas/multilínea)")
 	_ = cmd.MarkFlagRequired("target")
 	return cmd
 }

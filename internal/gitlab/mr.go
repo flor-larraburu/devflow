@@ -35,12 +35,15 @@ func (c *Client) FindOpenMR(projectPath, source, target string) (*MR, error) {
 	return &mrs[0], nil
 }
 
-func (c *Client) CreateMR(projectPath, source, target, title string) (*MR, error) {
+func (c *Client) CreateMR(projectPath, source, target, title, description string) (*MR, error) {
 	path := fmt.Sprintf("/api/v4/projects/%s/merge_requests", projectSegment(projectPath))
 	body := map[string]string{
 		"source_branch": source,
 		"target_branch": target,
 		"title":         title,
+	}
+	if description != "" {
+		body["description"] = description
 	}
 	var mr MR
 	if err := c.doJSON("POST", path, body, &mr); err != nil {

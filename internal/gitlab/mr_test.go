@@ -56,11 +56,14 @@ func TestCreateMR(t *testing.T) {
 		if body["source_branch"] != "feat" || body["target_branch"] != "develop" || body["title"] != "Add login" {
 			t.Fatalf("body = %v", body)
 		}
+		if body["description"] != "una desc\nlarga" {
+			t.Fatalf("description = %q", body["description"])
+		}
 		w.WriteHeader(201)
 		_ = json.NewEncoder(w).Encode(MR{IID: 42, WebURL: "https://x/mr/42", Title: "Add login"})
 	}))
 	defer srv.Close()
-	mr, err := New(srv.URL, "t").CreateMR("g/r", "feat", "develop", "Add login")
+	mr, err := New(srv.URL, "t").CreateMR("g/r", "feat", "develop", "Add login", "una desc\nlarga")
 	if err != nil {
 		t.Fatal(err)
 	}
