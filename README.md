@@ -5,16 +5,40 @@ y crea una **Merge Request** en GitLab on-prem hacia la rama destino que indique
 
 ## Instalación
 
-Requiere Go 1.22+.
+### 1. Instalar Go (si no lo tienes)
+
+- **macOS (Homebrew)**: `brew install go`
+- **macOS / Linux / Windows**: descarga el instalador oficial desde
+  <https://go.dev/dl/> y sigue las instrucciones.
+- Verifica: `go version` (necesitas Go 1.22+).
+
+### 2. Añadir el bin de Go al `PATH`
+
+`go install` deja los binarios en `$(go env GOPATH)/bin` (por defecto
+`~/go/bin`). Necesitas tener ese directorio en tu `PATH` para invocar `ragit`
+desde cualquier sitio. Añade esta línea a tu shell rc (`~/.zshrc`, `~/.bashrc`,
+etc.):
+
+```bash
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+Recarga la shell (`source ~/.zshrc`) o abre una terminal nueva. Comprueba con:
+
+```bash
+echo $PATH | tr ':' '\n' | grep "$(go env GOPATH)/bin"
+```
+
+### 3. Instalar `ragit`
 
 ```bash
 git clone <este-repo> ragit && cd ragit
-make install   # instala en $(go env GOPATH)/bin/ragit
-# o bien:
-make build     # genera ./bin/ragit
+make install     # ejecuta `go install ./cmd/ragit`
 ```
 
-Asegúrate de que `$(go env GOPATH)/bin` está en tu `PATH`.
+El Makefile imprime al final si el binario quedó en tu `PATH` o no.
+Para desinstalar: `make uninstall`. Para compilar sin instalar: `make build`
+(genera `./bin/ragit`).
 
 ## Configuración
 
