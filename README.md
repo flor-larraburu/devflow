@@ -99,6 +99,8 @@ scopes automáticamente y se muestra un aviso.
 | `-t, --target`   | Rama destino de la MR (requerido).                       |
 | `-r, --remote`   | Remote de git a usar (default: el de la config).         |
 | `-b, --branch`   | Crea esta rama nueva desde HEAD, hace checkout, la pushea y la usa como source de la MR. Falla si ya existe local o remotamente. La rama original se queda intacta. |
+| `-d, --description` | Descripción de la MR.                                |
+| `-F, --description-file` | Lee la descripción de la MR desde un archivo (útil para descripciones largas/multilínea). Mutuamente excluyente con `-d`. |
 
 ## Troubleshooting
 
