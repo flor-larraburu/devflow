@@ -101,6 +101,8 @@ scopes automáticamente y se muestra un aviso.
 | `-b, --branch`   | Crea esta rama nueva desde HEAD, hace checkout, la pushea y la usa como source de la MR. Falla si ya existe local o remotamente. La rama original se queda intacta. |
 | `-d, --description` | Descripción de la MR.                                |
 | `-F, --description-file` | Lee la descripción de la MR desde un archivo (útil para descripciones largas/multilínea). Mutuamente excluyente con `-d`. |
+| `--merge`        | Tras crear la MR, espera a que GitLab calcule la mergeabilidad y la mergea automáticamente si no hay conflictos. Si hay conflictos o está bloqueada (pipeline, aprobaciones, draft…), falla con un mensaje y la MR queda abierta. |
+| `--no-delete`    | Sólo con `--merge`: al mergear, fuerza a que GitLab **no** marque el check de "borrar rama origen", aunque la MR lo tuviera activado por defecto. |
 
 ## Troubleshooting
 

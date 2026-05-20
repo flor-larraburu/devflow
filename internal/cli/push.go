@@ -1,8 +1,10 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -13,6 +15,8 @@ import (
 
 func newPushCmd() *cobra.Command {
 	var target, remote, newBranch, description, descriptionFile string
+	var autoMerge bool
+	var noDelete bool
 
 	cmd := &cobra.Command{
 		Use:   "push",
@@ -112,6 +116,13 @@ func newPushCmd() *cobra.Command {
 				return err
 			}
 			fmt.Printf("✔ MR creada: %s\n", mr.WebURL)
+
+			if autoMerge {
+				return autoMergeMR(client, projectPath, mr, noDelete)
+			}
+			if noDelete {
+				return fmt.Errorf("--no-delete sólo tiene sentido junto con --merge")
+			}
 			return nil
 		},
 	}
@@ -121,6 +132,37 @@ func newPushCmd() *cobra.Command {
 	cmd.Flags().StringVarP(&newBranch, "branch", "b", "", "crea esta rama nueva desde HEAD, hace checkout y la usa como source de la MR")
 	cmd.Flags().StringVarP(&description, "description", "d", "", "descripción de la MR")
 	cmd.Flags().StringVarP(&descriptionFile, "description-file", "F", "", "lee la descripción de la MR desde un archivo (útil para descripciones largas/multilínea)")
+	cmd.Flags().BoolVar(&autoMerge, "merge", false, "mergea la MR automáticamente si no hay conflictos")
+	cmd.Flags().BoolVar(&noDelete, "no-delete", false, "al mergear, no marcar el check de 'borrar rama origen' en GitLab (sólo con --merge)")
 	_ = cmd.MarkFlagRequired("target")
 	return cmd
+}
+
+func autoMergeMR(client *gitlab.Client, projectPath string, mr *gitlab.MR, noDelete bool) error {
+	fmt.Println("→ Esperando a que GitLab calcule la mergeabilidad…")
+	ready, err := client.WaitForMergeable(projectPath, mr.IID, 30, 2*time.Second)
+	if err != nil {
+		if errors.Is(err, gitlab.ErrMRConflicts) {
+			return fmt.Errorf("no se puede mergear automáticamente: hay conflictos en %s", mr.WebURL)
+		}
+		var blocked *gitlab.ErrMRNotMergeable
+		if errors.As(err, &blocked) {
+			return fmt.Errorf("no se puede mergear automáticamente (%s): %s", blocked.Status, mr.WebURL)
+		}
+		return err
+	}
+	opts := gitlab.MergeOptions{}
+	if noDelete {
+		f := false
+		opts.RemoveSourceBranch = &f
+	}
+	merged, err := client.MergeMR(projectPath, ready.IID, opts)
+	if err != nil {
+		if errors.Is(err, gitlab.ErrMRConflicts) {
+			return fmt.Errorf("no se puede mergear automáticamente: hay conflictos en %s", mr.WebURL)
+		}
+		return fmt.Errorf("merge falló: %w", err)
+	}
+	fmt.Printf("✔ MR mergeada: %s\n", merged.WebURL)
+	return nil
 }
