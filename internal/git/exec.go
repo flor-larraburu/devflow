@@ -80,3 +80,38 @@ func streamGit(args ...string) error {
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
 }
+
+// HasLocalChanges devuelve true si hay cambios en el working tree o staged
+// (incluye archivos sin trackear).
+func HasLocalChanges() (bool, error) {
+	out, err := run("status", "--porcelain")
+	if err != nil {
+		return false, err
+	}
+	return out != "", nil
+}
+
+// Stash guarda los cambios locales (incluyendo untracked) con un mensaje.
+func Stash(message string) error {
+	return streamGit("stash", "push", "--include-untracked", "-m", message)
+}
+
+// StashPop restaura el último stash.
+func StashPop() error {
+	return streamGit("stash", "pop")
+}
+
+// Checkout cambia a la rama indicada.
+func Checkout(branch string) error {
+	return streamGit("checkout", branch)
+}
+
+// Pull hace `git pull` en la rama actual.
+func Pull() error {
+	return streamGit("pull")
+}
+
+// Merge mergea la rama indicada en la actual.
+func Merge(branch string) error {
+	return streamGit("merge", branch)
+}
