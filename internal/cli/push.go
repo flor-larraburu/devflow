@@ -11,12 +11,15 @@ import (
 	"ragit/internal/config"
 	"ragit/internal/git"
 	"ragit/internal/gitlab"
+	"ragit/internal/mrtpl"
+	"ragit/internal/stack"
 )
 
 func newPushCmd() *cobra.Command {
 	var target, remote, newBranch, description, descriptionFile string
 	var autoMerge bool
 	var noDelete bool
+	var useJira bool
 
 	cmd := &cobra.Command{
 		Use:   "push",
@@ -39,6 +42,9 @@ func newPushCmd() *cobra.Command {
 			}
 			if remote == "" {
 				remote = cfg.Defaults.Remote
+			}
+			if target == "" {
+				target = cfg.Defaults.TargetBranch
 			}
 
 			currentBranch, err := git.CurrentBranch()
@@ -111,11 +117,70 @@ func newPushCmd() *cobra.Command {
 				title = fmt.Sprintf("%s → %s", branch, target)
 			}
 
+			// Detección/uso de Jira para el título y la descripción.
+			jiraKey := git.ExtractJiraKey(branch, cfg.Defaults.BranchPattern)
+			jiraAuto := jiraKey != "" && cfg.Jira.Enabled() && description == ""
+			if useJira || jiraAuto {
+				if jiraKey == "" {
+					return fmt.Errorf("--jira: la rama '%s' no coincide con branch_pattern", branch)
+				}
+				if !cfg.Jira.Enabled() {
+					return fmt.Errorf("--jira: jira no está configurado en config.yaml")
+				}
+				jc, _ := jiraClient(cfg)
+				issue, err := jc.GetIssue(jiraKey)
+				if err != nil {
+					return fmt.Errorf("jira GetIssue %s: %w", jiraKey, err)
+				}
+				title = mrtpl.Title(jiraKey, issue.Summary, true)
+
+				// Parent MR si la rama está registrada en el stack.
+				var parentURL, parentTitle string
+				dataDir, _ := config.DataDir()
+				st := stack.NewStore(dataDir)
+				repoRoot, _ := git.RepoRoot()
+				if repoRoot != "" {
+					if e, ok := st.Get(repoRoot, branch); ok && e.Parent != "" {
+						if pe, ok2 := st.Get(repoRoot, e.Parent); ok2 && pe.MRIID > 0 {
+							parentURL = pe.MRURL
+							if parentMR, err := client.GetMR(projectPath, pe.MRIID); err == nil {
+								parentTitle = parentMR.Title
+							}
+						}
+					}
+				}
+				total := 0
+				if store, err := trackerStore(); err == nil {
+					total = store.BranchTotalSeconds(jiraKey)
+				}
+				description = mrtpl.Description(mrtpl.DescriptionInput{
+					JiraSummary:     issue.Summary,
+					JiraDescription: issue.Description,
+					JiraURL:         issue.URL,
+					TimeSpentSecs:   total,
+					ParentMRURL:     parentURL,
+					ParentMRTitle:   parentTitle,
+				})
+			}
+
 			mr, err := client.CreateMR(projectPath, branch, target, title, description)
 			if err != nil {
 				return err
 			}
 			fmt.Printf("✔ MR creada: %s\n", mr.WebURL)
+
+			if jiraKey != "" && cfg.Jira.Enabled() {
+				dataDir, _ := config.DataDir()
+				st := stack.NewStore(dataDir)
+				if repoRoot, err := git.RepoRoot(); err == nil && repoRoot != "" {
+					parent := ""
+					if e, ok := st.Get(repoRoot, branch); ok {
+						parent = e.Parent
+					}
+					_ = st.Register(repoRoot, branch, parent, mr.IID, mr.WebURL)
+				}
+				transitionIfConfigured(cfg, jiraKey, cfg.Jira.Statuses.InReviewDraft)
+			}
 
 			if autoMerge {
 				return autoMergeMR(client, projectPath, mr, noDelete)
@@ -127,14 +192,14 @@ func newPushCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVarP(&target, "target", "t", "", "rama destino de la MR (requerido)")
+	cmd.Flags().StringVarP(&target, "target", "t", "", "rama destino de la MR (por defecto: defaults.target_branch)")
 	cmd.Flags().StringVarP(&remote, "remote", "r", "", "remote de git (default: el de la config, normalmente origin)")
 	cmd.Flags().StringVarP(&newBranch, "branch", "b", "", "crea esta rama nueva desde HEAD, hace checkout y la usa como source de la MR")
 	cmd.Flags().StringVarP(&description, "description", "d", "", "descripción de la MR")
 	cmd.Flags().StringVarP(&descriptionFile, "description-file", "F", "", "lee la descripción de la MR desde un archivo (útil para descripciones largas/multilínea)")
 	cmd.Flags().BoolVar(&autoMerge, "merge", false, "mergea la MR automáticamente si no hay conflictos")
 	cmd.Flags().BoolVar(&noDelete, "no-delete", false, "al mergear, no marcar el check de 'borrar rama origen' en GitLab (sólo con --merge)")
-	_ = cmd.MarkFlagRequired("target")
+	cmd.Flags().BoolVar(&useJira, "jira", false, "fuerza la generación de título/descripción a partir de la issue de Jira (draft + transición)")
 	return cmd
 }
 

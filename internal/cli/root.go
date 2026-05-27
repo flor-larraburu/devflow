@@ -14,7 +14,19 @@ func newRootCmd() *cobra.Command {
 	}
 	root.AddCommand(newPushCmd())
 	root.AddCommand(newGetCmd())
-	root.AddCommand(newCheckCmd())
+	root.AddCommand(newMRCmd())
+	root.AddCommand(newMRsCmd())
+	root.AddCommand(newStaleCmd())
+	root.AddCommand(newStackCmd())
+	root.AddCommand(newStatusCmd())
+	root.AddCommand(newLogCmd())
+	root.AddCommand(newStopCmd())
+	root.AddCommand(newRestartCmd())
+	root.AddCommand(newPendingCmd())
+	root.AddCommand(newSyncCmd())
+	root.AddCommand(newHookCmd())
+	root.AddCommand(newHooksCmd())
+	root.AddCommand(newDoctorCmd())
 	return root
 }
 
