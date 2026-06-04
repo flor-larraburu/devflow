@@ -13,6 +13,7 @@ func newRootCmd() *cobra.Command {
 		SilenceErrors: true,
 	}
 	root.AddCommand(newPushCmd())
+	root.AddCommand(newPublishCmd())
 	root.AddCommand(newGetCmd())
 	root.AddCommand(newMRCmd())
 	root.AddCommand(newMRsCmd())

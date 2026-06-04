@@ -74,6 +74,11 @@ func Push(remote, branch string) error {
 	return nil
 }
 
+// PushSetUpstream ejecuta `git push --set-upstream <remote> <branch>`.
+func PushSetUpstream(remote, branch string) error {
+	return streamGit("push", "--set-upstream", remote, branch)
+}
+
 func streamGit(args ...string) error {
 	cmd := exec.Command("git", args...)
 	cmd.Stdout = os.Stdout
