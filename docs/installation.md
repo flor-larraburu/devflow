@@ -4,7 +4,7 @@
 
 - **Go 1.26** o superior.
 - **git** instalado y accesible en el `PATH`.
-- Acceso a una instancia de **GitLab** (on-prem o gitlab.com) con un *Personal Access Token* con scope `api`.
+- Acceso a una instancia de **GitLab** (on-prem o gitlab.com) con un _Personal Access Token_ con scope `api`.
 - Acceso a **Jira** (Cloud o Server) para el tracking y las transiciones automáticas.
 
 Verifica las versiones:

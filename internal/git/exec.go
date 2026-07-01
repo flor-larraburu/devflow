@@ -120,3 +120,39 @@ func Pull() error {
 func Merge(branch string) error {
 	return streamGit("merge", branch)
 }
+
+// ListRemotes devuelve los nombres de los remotes configurados (ej. ["origin"]).
+func ListRemotes() ([]string, error) {
+	out, err := run("remote")
+	if err != nil || out == "" {
+		return nil, err
+	}
+	var remotes []string
+	for _, line := range strings.Split(out, "\n") {
+		if r := strings.TrimSpace(line); r != "" {
+			remotes = append(remotes, r)
+		}
+	}
+	return remotes, nil
+}
+
+// RemoteBranches devuelve los nombres de ramas del remote (sin el prefijo remote/).
+func RemoteBranches(remote string) ([]string, error) {
+	out, err := run("branch", "-r", "--list", remote+"/*")
+	if err != nil || out == "" {
+		return nil, err
+	}
+	var branches []string
+	prefix := remote + "/"
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		line = strings.TrimPrefix(line, "* ")
+		if strings.HasPrefix(line, prefix) {
+			name := strings.TrimPrefix(line, prefix)
+			if name != "HEAD" && !strings.Contains(name, "->") {
+				branches = append(branches, name)
+			}
+		}
+	}
+	return branches, nil
+}

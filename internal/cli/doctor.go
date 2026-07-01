@@ -106,7 +106,7 @@ func newDoctorCmd() *cobra.Command {
 				}
 			}
 
-			// Repo + hooks
+			// Repo + hooks + local config
 			repo, err := git.RepoRoot()
 			if err == nil && repo != "" {
 				d.ok("Repo actual", repo)

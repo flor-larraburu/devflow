@@ -98,6 +98,10 @@ defaults:
 #   notify_channel: ""  # https://hooks.slack.com/... | https://*.webhook.office.com/... | smtp:host:port:user:pwd:to
 `
 
+// LocalPath devuelve "" siempre (soporte .ragit.yaml eliminado).
+// Se mantiene para no romper referencias en doctor/hook.
+func LocalPath() string { return "" }
+
 func Path() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
@@ -133,6 +137,7 @@ func Load() (*Config, error) {
 	if err := yaml.Unmarshal(data, &c); err != nil {
 		return nil, fmt.Errorf("parseando %s: %w", p, err)
 	}
+
 	c.Gitlab.Host = strings.TrimRight(strings.TrimSpace(c.Gitlab.Host), "/")
 	c.Gitlab.Token = strings.TrimSpace(c.Gitlab.Token)
 	c.Jira.URL = strings.TrimRight(strings.TrimSpace(c.Jira.URL), "/")
@@ -164,3 +169,115 @@ func Load() (*Config, error) {
 	}
 	return &c, nil
 }
+
+// writeGlobal persiste la config global en disco escribiendo sólo los campos
+// que tienen valor (no serializa ceros ni cadenas vacías).
+func writeGlobal(c *Config) error {
+	p, err := Path()
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+
+	// Construimos un mapa con sólo los campos no vacíos para evitar que
+	// yaml.Marshal vuelque ceros que luego sobreescriben los defaults.
+	type minJira struct {
+		URL   string `yaml:"url,omitempty"`
+		User  string `yaml:"user,omitempty"`
+		Token string `yaml:"token,omitempty"`
+	}
+	type minGitlab struct {
+		Host  string `yaml:"host,omitempty"`
+		Token string `yaml:"token,omitempty"`
+	}
+	type minDefaults struct {
+		Remote        string `yaml:"remote,omitempty"`
+		TargetBranch  string `yaml:"target_branch,omitempty"`
+		BranchPattern string `yaml:"branch_pattern,omitempty"`
+	}
+	type minTracker struct {
+		MinTrackMinutes      int `yaml:"min_track_minutes,omitempty"`
+		IdleThresholdMinutes int `yaml:"idle_threshold_minutes,omitempty"`
+	}
+	type minStale struct {
+		Hours         float64 `yaml:"hours,omitempty"`
+		NotifyChannel string  `yaml:"notify_channel,omitempty"`
+	}
+	type minConfig struct {
+		Gitlab   minGitlab   `yaml:"gitlab"`
+		Jira     *minJira    `yaml:"jira,omitempty"`
+		Defaults *minDefaults `yaml:"defaults,omitempty"`
+		Tracker  *minTracker  `yaml:"tracker,omitempty"`
+		Stale    *minStale    `yaml:"stale,omitempty"`
+	}
+
+	m := minConfig{
+		Gitlab: minGitlab{Host: c.Gitlab.Host, Token: c.Gitlab.Token},
+	}
+	if c.Jira.URL != "" || c.Jira.User != "" || c.Jira.Token != "" {
+		m.Jira = &minJira{URL: c.Jira.URL, User: c.Jira.User, Token: c.Jira.Token}
+	}
+	if c.Defaults.Remote != "" || c.Defaults.TargetBranch != "" || c.Defaults.BranchPattern != "" {
+		m.Defaults = &minDefaults{
+			Remote:        c.Defaults.Remote,
+			TargetBranch:  c.Defaults.TargetBranch,
+			BranchPattern: c.Defaults.BranchPattern,
+		}
+	}
+	if c.Tracker.MinTrackMinutes != 0 || c.Tracker.IdleThresholdMinutes != 0 {
+		m.Tracker = &minTracker{
+			MinTrackMinutes:      c.Tracker.MinTrackMinutes,
+			IdleThresholdMinutes: c.Tracker.IdleThresholdMinutes,
+		}
+	}
+	if c.Stale.Hours != 0 || c.Stale.NotifyChannel != "" {
+		m.Stale = &minStale{Hours: c.Stale.Hours, NotifyChannel: c.Stale.NotifyChannel}
+	}
+
+	data, err := yaml.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(p, data, 0o600)
+}
+
+// LoadOrEmpty carga la config global sin validar host/token.
+// Si el archivo no existe devuelve una config vacía.
+func LoadOrEmpty() *Config {
+	return loadOrEmpty()
+}
+
+// loadOrEmpty es la implementación interna.
+func loadOrEmpty() *Config {
+	p, err := Path()
+	if err != nil {
+		return &Config{}
+	}
+	data, err := os.ReadFile(p)
+	if err != nil {
+		return &Config{}
+	}
+	var c Config
+	_ = yaml.Unmarshal(data, &c)
+	return &c
+}
+
+// SetGitlab persiste el host y token de GitLab sin tocar el resto de la config.
+func SetGitlab(host, token string) error {
+	c := loadOrEmpty()
+	c.Gitlab.Host = strings.TrimRight(strings.TrimSpace(host), "/")
+	c.Gitlab.Token = strings.TrimSpace(token)
+	return writeGlobal(c)
+}
+
+// SetJira persiste las credenciales de Jira sin tocar el resto de la config.
+func SetJira(url, user, token string) error {
+	c := loadOrEmpty()
+	c.Jira.URL = strings.TrimRight(strings.TrimSpace(url), "/")
+	c.Jira.User = strings.TrimSpace(user)
+	c.Jira.Token = strings.TrimSpace(token)
+	return writeGlobal(c)
+}
+

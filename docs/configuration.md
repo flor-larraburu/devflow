@@ -6,11 +6,11 @@
 
 `ragit` usa `os.UserConfigDir()`:
 
-| SO       | Ruta                                                        |
-|----------|-------------------------------------------------------------|
-| macOS    | `~/Library/Application Support/ragit/config.yaml`           |
-| Linux    | `~/.config/ragit/config.yaml` (o `$XDG_CONFIG_HOME/ragit/`) |
-| Windows  | `%APPDATA%\ragit\config.yaml`                               |
+| SO      | Ruta                                                        |
+| ------- | ----------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/ragit/config.yaml`           |
+| Linux   | `~/.config/ragit/config.yaml` (o `$XDG_CONFIG_HOME/ragit/`) |
+| Windows | `%APPDATA%\ragit\config.yaml`                               |
 
 Para saber la ruta exacta en tu equipo:
 
@@ -24,11 +24,11 @@ Si el archivo no existe, cualquier comando que necesite configuración muestra u
 
 Estado persistente del tracker, pendientes de imputar y stacks:
 
-| SO       | Ruta                                                        |
-|----------|-------------------------------------------------------------|
-| macOS    | `~/Library/Application Support/ragit/data/`                 |
-| Linux    | `~/.config/ragit/data/`                                     |
-| Windows  | `%APPDATA%\ragit\data\`                                     |
+| SO      | Ruta                                        |
+| ------- | ------------------------------------------- |
+| macOS   | `~/Library/Application Support/ragit/data/` |
+| Linux   | `~/.config/ragit/data/`                     |
+| Windows | `%APPDATA%\ragit\data\`                     |
 
 Archivos que se generan:
 
@@ -41,20 +41,20 @@ Archivos que se generan:
 
 ```yaml
 gitlab:
-  host: https://gitlab.miempresa.com     # sin barra final
-  token: glpat-xxxxxxxxxxxxxxxxxxxx      # PAT con scope 'api'
+  host: https://gitlab.miempresa.com # sin barra final
+  token: glpat-xxxxxxxxxxxxxxxxxxxx # PAT con scope 'api'
 
 # Opcional — sólo necesario para los comandos que integran con Jira
 # (status / log / stop / restart / pending / sync, mr ready, push --jira…).
 jira:
   url: https://miempresa.atlassian.net
   user: yo@empresa.com
-  token: ATATT...                        # API token de Jira
+  token: ATATT... # API token de Jira
   statuses:
-    in_progress: "En progreso"           # se aplica al hacer checkout a una rama con key
-    in_review: "En revisión"             # se aplica con 'ragit mr ready'
-    in_review_draft: ""                  # se aplica con 'ragit push --jira' (opcional)
-    done: "Hecho"
+    in_progress: 'En progreso' # se aplica al hacer checkout a una rama con key
+    in_review: 'En revisión' # se aplica con 'ragit mr ready'
+    in_review_draft: '' # se aplica con 'ragit push --jira' (opcional)
+    done: 'Hecho'
 
 defaults:
   remote: origin
@@ -62,22 +62,52 @@ defaults:
   branch_pattern: '^(feature|fix|chore)/([A-Z]+-[0-9]+)-.*$'
 
 tracker:
-  min_track_minutes: 2                   # sesiones más cortas no se imputan
-  idle_threshold_minutes: 60             # inactividad que se descuenta
+  min_track_minutes: 2 # sesiones más cortas no se imputan
+  idle_threshold_minutes: 60 # inactividad que se descuenta
 
 stale:
-  hours: 48                              # umbral para 'ragit stale'
-  notify_channel: ""                     # ver notifications.md
+  hours: 48 # umbral para 'ragit stale'
+  notify_channel: '' # ver notifications.md
 ```
+
+## Cómo obtener los tokens
+
+### GitLab — Personal Access Token
+
+1. Inicia sesión en tu GitLab (p. ej. `https://gitlab.miempresa.com`).
+2. Esquina superior derecha → haz clic en tu avatar → **Edit profile**.
+3. Menú lateral izquierdo → **Access Tokens** → **Add new token**.
+4. Rellena:
+   - **Token name**: cualquier nombre identificativo, p. ej. `ragit`.
+   - **Expiration date**: pon la caducidad más larga que permita tu política.
+   - **Scopes**: marca **`api`** ✓ (es el único scope necesario).
+5. Pulsa **Create personal access token**.
+6. Copia el token que aparece en pantalla (empieza por `glpat-`).  
+   ⚠ Solo se muestra **una vez** — guárdalo antes de cerrar la página.
+
+### Jira — API Token (solo si usas integración Jira)
+
+Aplica a **Jira Cloud** (atlassian.net). Si usas Jira Server/DC, usa en cambio tu contraseña en el campo `token`.
+
+1. Ve a <https://id.atlassian.com/manage-profile/security/api-tokens>  
+   (o: avatar → **Manage account** → pestaña **Security** → **API tokens**).
+2. Pulsa **Create API token**.
+3. Ponle un nombre (p. ej. `ragit`) y pulsa **Create**.
+4. Copia el token que aparece (empieza por `ATATT`).  
+   ⚠ Solo se muestra **una vez** — guárdalo antes de cerrar el diálogo.
+
+El campo `user` debe ser el **email** de tu cuenta Atlassian (el mismo con el que entras a Jira).
+
+---
 
 ## Campos
 
 ### `gitlab` (obligatorio)
 
-| Campo   | Descripción |
-|---------|-------------|
-| `host`  | URL raíz de GitLab (sin `/api/v4`, sin barra final). |
-| `token` | Personal Access Token con scope **`api`**. Créalo en *User Settings → Access Tokens*. |
+| Campo   | Descripción                                                                           |
+| ------- | ------------------------------------------------------------------------------------- |
+| `host`  | URL raíz de GitLab (sin `/api/v4`, sin barra final).                                  |
+| `token` | Personal Access Token con scope **`api`**. Créalo en _User Settings → Access Tokens_. |
 
 ### `jira` (opcional)
 
@@ -87,19 +117,19 @@ Si no se define, todos los comandos siguen funcionando salvo:
 - `ragit mr ready`
 - `ragit push --jira` (o auto-Jira si la rama coincide con `branch_pattern`)
 
-| Campo             | Descripción |
-|-------------------|-------------|
-| `url`             | URL base de Jira. |
-| `user`            | Email de la cuenta. |
-| `token`           | API token de Jira (Atlassian Cloud: *Manage Account → Security → API tokens*). |
-| `statuses.*`      | Nombres exactos de las transiciones en el workflow de tu proyecto. Los vacíos se ignoran. |
+| Campo        | Descripción                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `url`        | URL base de Jira.                                                                         |
+| `user`       | Email de la cuenta.                                                                       |
+| `token`      | API token de Jira (Atlassian Cloud: _Manage Account → Security → API tokens_).            |
+| `statuses.*` | Nombres exactos de las transiciones en el workflow de tu proyecto. Los vacíos se ignoran. |
 
 ### `defaults`
 
-| Campo            | Valor por defecto | Descripción |
-|------------------|-------------------|-------------|
-| `remote`         | `origin`          | Remote de git a usar en `push` / `publish`. |
-| `target_branch`  | `develop`         | Rama destino por defecto para las MRs. |
+| Campo            | Valor por defecto                            | Descripción                                              |
+| ---------------- | -------------------------------------------- | -------------------------------------------------------- |
+| `remote`         | `origin`                                     | Remote de git a usar en `push` / `publish`.              |
+| `target_branch`  | `develop`                                    | Rama destino por defecto para las MRs.                   |
 | `branch_pattern` | `^(feature\|fix\|chore)/([A-Z]+-[0-9]+)-.*$` | Regex para extraer la key de Jira del nombre de la rama. |
 
 `branch_pattern` debe capturar la key en el **segundo grupo** (`([A-Z]+-[0-9]+)`). Ejemplos que casan con el pattern por defecto:
@@ -109,22 +139,22 @@ Si no se define, todos los comandos siguen funcionando salvo:
 
 ### `tracker`
 
-| Campo                    | Default | Descripción |
-|--------------------------|---------|-------------|
-| `min_track_minutes`      | `2`     | Sesiones más cortas no se imputan. |
+| Campo                    | Default | Descripción                                                        |
+| ------------------------ | ------- | ------------------------------------------------------------------ |
+| `min_track_minutes`      | `2`     | Sesiones más cortas no se imputan.                                 |
 | `idle_threshold_minutes` | `60`    | Máximo de tiempo entre commits para considerarlo trabajo continuo. |
 
 ### `stale`
 
-| Campo            | Default | Descripción |
-|------------------|---------|-------------|
-| `hours`          | `48`    | Umbral (horas) para marcar una MR como obsoleta. |
+| Campo            | Default | Descripción                                                                  |
+| ---------------- | ------- | ---------------------------------------------------------------------------- |
+| `hours`          | `48`    | Umbral (horas) para marcar una MR como obsoleta.                             |
 | `notify_channel` | `""`    | URL de Slack/Teams o `smtp:...`. Ver [notifications.md](./notifications.md). |
 
 ## Variables de entorno
 
-| Variable         | Efecto |
-|------------------|--------|
+| Variable         | Efecto                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `RAGIT_DISABLED` | Si está definida (a cualquier valor), los git hooks no llaman a `ragit`. Útil para operaciones puntuales que no deben trackearse. |
 
 Ejemplo:
