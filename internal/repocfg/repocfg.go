@@ -18,7 +18,8 @@ const Filename = ".ragit.yaml"
 
 // Config es la configuración de un repositorio concreto.
 type Config struct {
-	Jira JiraConfig `yaml:"jira"`
+	TargetBranch string     `yaml:"target_branch"` // rama destino por defecto para MRs de este repo
+	Jira         JiraConfig `yaml:"jira"`
 }
 
 type JiraConfig struct {

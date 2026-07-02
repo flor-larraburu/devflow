@@ -60,6 +60,14 @@ Genera .ragit.yaml (sin credenciales — se puede commitear) con:
 			fmt.Println("── ragit jira init ─────────────────────────────")
 			fmt.Println()
 
+			// Rama destino
+			defTarget := existing.TargetBranch
+			if defTarget == "" {
+				defTarget = "develop"
+			}
+			fmt.Printf("  Rama destino para MRs [%s]: ", defTarget)
+			existing.TargetBranch = readLineDefault(reader, defTarget)
+
 			// Proyecto
 			defProject := existing.Jira.Project
 			fmt.Printf("  Clave del proyecto Jira [%s]: ", orDefault(defProject, "PEOIT"))

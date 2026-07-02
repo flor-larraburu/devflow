@@ -12,6 +12,7 @@ import (
 	"ragit/internal/git"
 	"ragit/internal/gitlab"
 	"ragit/internal/mrtpl"
+	"ragit/internal/repocfg"
 	"ragit/internal/stack"
 )
 
@@ -45,6 +46,10 @@ func newPushCmd() *cobra.Command {
 			}
 			if target == "" {
 				target = cfg.Defaults.TargetBranch
+				// .ragit.yaml puede sobreescribir la rama destino para este repo
+				if rc, err := repocfg.Load(); err == nil && rc.TargetBranch != "" {
+					target = rc.TargetBranch
+				}
 			}
 
 			currentBranch, err := git.CurrentBranch()
@@ -109,7 +114,8 @@ func newPushCmd() *cobra.Command {
 				return err
 			}
 			if existing != nil {
-				return fmt.Errorf("ya existe una MR abierta para %s → %s:\n  %s", branch, target, existing.WebURL)
+				fmt.Printf("ℹ Ya existe una MR abierta para %s → %s:\n  %s\n", branch, target, existing.WebURL)
+				return nil
 			}
 
 			title, err := git.LastCommitSubject()
