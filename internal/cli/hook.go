@@ -88,7 +88,11 @@ func newHookCommitCmd() *cobra.Command {
 			if err != nil {
 				return nil
 			}
-			partial, err := store.SavePartial(repo)
+			idleThreshold := 3600
+			if cfg, err2 := config.Load(); err2 == nil {
+				idleThreshold = cfg.Tracker.IdleThresholdMinutes * 60
+			}
+			partial, err := store.SavePartial(repo, idleThreshold)
 			if err == nil && partial != nil {
 				fmt.Printf("[ragit] Parcial guardado: %s → %s\n", partial.JiraKey, fmtDuration(partial.PartialSeconds))
 			}

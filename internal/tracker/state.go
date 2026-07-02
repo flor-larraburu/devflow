@@ -126,7 +126,7 @@ func (s *Store) Ping() error {
 // SavePartial es el checkpoint de un commit en el repo dado. No actúa si
 // no hay sesión activa o si el commit no es del repo trackeado o si está
 // pausada.
-func (s *Store) SavePartial(repo string) (*State, error) {
+func (s *Store) SavePartial(repo string, idleThresholdSeconds int) (*State, error) {
 	st, err := s.loadState()
 	if err != nil {
 		return nil, err
@@ -139,6 +139,16 @@ func (s *Store) SavePartial(repo string) (*State, error) {
 	elapsed := int(nowTS - st.StartTS)
 	if elapsed < 0 {
 		elapsed = 0
+	}
+	// Aplicar filtro idle igual que en Stop
+	sinceActive := int(nowTS - st.LastActiveTS)
+	if sinceActive > idleThresholdSeconds {
+		billable := elapsed - (sinceActive - idleThresholdSeconds)
+		if billable < 0 {
+			billable = 0
+		}
+		_ = s.appendLog(LogEntry{Type: "idle_gap_discarded", JiraKey: st.JiraKey, Branch: st.Branch, Repo: repo, DiscardedSeconds: elapsed - billable})
+		elapsed = billable
 	}
 	st.PartialSeconds += elapsed
 	st.StartTS = nowTS

@@ -48,7 +48,7 @@ func TestSavePartialAccumulates(t *testing.T) {
 	s, clock := newTestStore(t)
 	_ = s.Start("b", "K-1", "/r")
 	advance(clock, 20*time.Minute)
-	if _, err := s.SavePartial("/r"); err != nil {
+	if _, err := s.SavePartial("/r", 3600); err != nil {
 		t.Fatal(err)
 	}
 	advance(clock, 10*time.Minute)
@@ -62,7 +62,7 @@ func TestSavePartialIgnoresOtherRepo(t *testing.T) {
 	s, clock := newTestStore(t)
 	_ = s.Start("b", "K-1", "/r")
 	advance(clock, 10*time.Minute)
-	res, err := s.SavePartial("/other")
+	res, err := s.SavePartial("/other", 3600)
 	if err != nil {
 		t.Fatal(err)
 	}

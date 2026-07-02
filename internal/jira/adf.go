@@ -5,6 +5,30 @@ import (
 	"strings"
 )
 
+// TextToADF convierte texto plano en un documento ADF mínimo (párrafos
+// separados por líneas en blanco) para enviarlo a la API de Jira.
+func TextToADF(text string) map[string]any {
+	paragraphs := strings.Split(strings.TrimSpace(text), "\n\n")
+	content := make([]any, 0, len(paragraphs))
+	for _, p := range paragraphs {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		content = append(content, map[string]any{
+			"type": "paragraph",
+			"content": []any{
+				map[string]any{"type": "text", "text": p},
+			},
+		})
+	}
+	return map[string]any{
+		"type":    "doc",
+		"version": 1,
+		"content": content,
+	}
+}
+
 // ADFToText convierte el campo "description" de Jira (Atlassian Document
 // Format) en texto plano. Soporta paragraph, bulletList, orderedList,
 // heading y codeBlock. Si el valor es ya un string, se devuelve tal cual.

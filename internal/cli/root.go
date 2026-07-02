@@ -15,6 +15,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(newUninstallCmd())
 	root.AddCommand(newInitCmd())
 	root.AddCommand(newConfigCmd())
+	root.AddCommand(newJiraCmd())
 	root.AddCommand(newPushCmd())
 	root.AddCommand(newPublishCmd())
 	root.AddCommand(newGetCmd())
