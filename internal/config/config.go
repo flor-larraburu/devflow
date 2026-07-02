@@ -272,6 +272,17 @@ func SetGitlab(host, token string) error {
 	return writeGlobal(c)
 }
 
+// SetNotify persiste el canal de notificaciones sin tocar el resto de la config.
+func SetNotify(channel string) error {
+	c := loadOrEmpty()
+	c.Stale.NotifyChannel = strings.TrimSpace(channel)
+	// Preservar el default de horas para que writeGlobal no pierda el bloque stale.
+	if c.Stale.Hours == 0 {
+		c.Stale.Hours = defaultStaleHours
+	}
+	return writeGlobal(c)
+}
+
 // SetJira persiste las credenciales de Jira sin tocar el resto de la config.
 func SetJira(url, user, token string) error {
 	c := loadOrEmpty()

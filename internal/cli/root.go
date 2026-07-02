@@ -13,6 +13,8 @@ func newRootCmd() *cobra.Command {
 		SilenceErrors: true,
 	}
 	root.AddCommand(newUninstallCmd())
+	root.AddCommand(newInitCmd())
+	root.AddCommand(newConfigCmd())
 	root.AddCommand(newPushCmd())
 	root.AddCommand(newPublishCmd())
 	root.AddCommand(newGetCmd())
