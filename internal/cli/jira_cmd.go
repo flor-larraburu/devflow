@@ -14,6 +14,7 @@ import (
 	"ragit/internal/git"
 	"ragit/internal/jira"
 	"ragit/internal/repocfg"
+	"ragit/internal/stack"
 )
 
 func newJiraCmd() *cobra.Command {
@@ -263,6 +264,14 @@ Si no existe, usa los flags o te lo pregunta.`,
 			slug := toSlug(summary)
 			branchName := fmt.Sprintf("%s/%s-%s", prefix, key, slug)
 
+			// Determinar la rama padre (para registrar en el stack)
+			parentBranch := rc.TargetBranch
+			if parentBranch == "" {
+				if globalCfg, err := config.Load(); err == nil {
+					parentBranch = globalCfg.Defaults.TargetBranch
+				}
+			}
+
 			fmt.Println()
 			fmt.Printf("  ¿Crear rama '%s'? (S/n): ", branchName)
 			if promptYes(reader) {
@@ -270,6 +279,16 @@ Si no existe, usa los flags o te lo pregunta.`,
 					return fmt.Errorf("creando rama: %w", err)
 				}
 				fmt.Printf("  ✔ Rama creada y activa: %s\n", branchName)
+
+				// Registrar en el stack para que ragit push sepa el destino
+				if parentBranch != "" {
+					if dataDir, err := config.DataDir(); err == nil {
+						if repoRoot, err := git.RepoRoot(); err == nil {
+							st := stack.NewStore(dataDir)
+							_ = st.Register(repoRoot, branchName, parentBranch, 0, "")
+						}
+					}
+				}
 			}
 			fmt.Println()
 			return nil

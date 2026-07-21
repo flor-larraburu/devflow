@@ -44,20 +44,31 @@ func newPushCmd() *cobra.Command {
 			if remote == "" {
 				remote = cfg.Defaults.Remote
 			}
-			if target == "" {
-				target = cfg.Defaults.TargetBranch
-				// .ragit.yaml puede sobreescribir la rama destino para este repo
-				if rc, err := repocfg.Load(); err == nil && rc.TargetBranch != "" {
-					target = rc.TargetBranch
-				}
-			}
-
 			currentBranch, err := git.CurrentBranch()
 			if err != nil {
 				return err
 			}
 			if currentBranch == "HEAD" || currentBranch == "" {
 				return fmt.Errorf("no se pudo determinar la rama actual (HEAD detached?)")
+			}
+
+			if target == "" {
+				// 1. Stack: si la rama tiene padre registrado, ese es el destino
+				if dataDir, err := config.DataDir(); err == nil {
+					st := stack.NewStore(dataDir)
+					if repoRoot, err := git.RepoRoot(); err == nil && repoRoot != "" {
+						if e, ok := st.Get(repoRoot, currentBranch); ok && e.Parent != "" {
+							target = e.Parent
+						}
+					}
+				}
+				// 2. Config: .ragit.yaml → config global
+				if target == "" {
+					target = cfg.Defaults.TargetBranch
+					if rc, err := repocfg.Load(); err == nil && rc.TargetBranch != "" {
+						target = rc.TargetBranch
+					}
+				}
 			}
 
 			branch := currentBranch
