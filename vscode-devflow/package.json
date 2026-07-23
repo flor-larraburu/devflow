@@ -1,0 +1,125 @@
+{
+  "name": "devflow",
+  "displayName": "DevFlow",
+  "description": "GitLab MRs, Jira integration, stacked branches & time tracking",
+  "version": "0.1.0",
+  "publisher": "flor-larraburu",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other", "SCM Providers"],
+  "activationEvents": [
+    "workspaceContains:.git",
+    "workspaceContains:.devflow.yaml"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "devflow.push",
+        "title": "DevFlow: Push & Create MR"
+      },
+      {
+        "command": "devflow.mrReady",
+        "title": "DevFlow: Mark MR as Ready"
+      },
+      {
+        "command": "devflow.stackNew",
+        "title": "DevFlow: Stack New Branch"
+      },
+      {
+        "command": "devflow.stackList",
+        "title": "DevFlow: Show Stack"
+      },
+      {
+        "command": "devflow.jiraCreate",
+        "title": "DevFlow: Create Jira Issue + Branch"
+      },
+      {
+        "command": "devflow.status",
+        "title": "DevFlow: Show Time Status"
+      },
+      {
+        "command": "devflow.stop",
+        "title": "DevFlow: Stop Timer"
+      },
+      {
+        "command": "devflow.restart",
+        "title": "DevFlow: Restart Timer"
+      },
+      {
+        "command": "devflow.mrs",
+        "title": "DevFlow: List Open MRs"
+      },
+      {
+        "command": "devflow.stale",
+        "title": "DevFlow: Show Stale MRs"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "devflow",
+          "title": "DevFlow",
+          "icon": "resources/icons/devflow.svg"
+        }
+      ]
+    },
+    "views": {
+      "devflow": [
+        {
+          "id": "devflow.stack",
+          "name": "Branch Stack"
+        },
+        {
+          "id": "devflow.mrs",
+          "name": "Open MRs"
+        },
+        {
+          "id": "devflow.pending",
+          "name": "Pending Worklogs"
+        }
+      ]
+    },
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "devflow.mrReady",
+          "when": "view == devflow.mrs && viewItem == mr-draft"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DevFlow",
+      "properties": {
+        "devflow.cliPath": {
+          "type": "string",
+          "default": "devflow",
+          "description": "Path to devflow CLI executable"
+        },
+        "devflow.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show time tracker in status bar"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "yaml": "^2.3.0"
+  }
+}
