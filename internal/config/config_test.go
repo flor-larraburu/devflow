@@ -65,7 +65,7 @@ gitlab:
   token: glpat-abc
 jira:
   url: https://x.atlassian.net/
-  user: me@x.com
+  user: test@example.com
   token: jt
   statuses:
     in_progress: "In Progress"
@@ -134,7 +134,7 @@ func TestDataDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(d, filepath.Join("ragit", "data")) {
+	if !strings.HasSuffix(d, filepath.Join("devflow", "data")) {
 		t.Errorf("DataDir: %q", d)
 	}
 }

@@ -11,8 +11,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
+	"devflow/internal/config"
+	"devflow/internal/git"
 )
 
 // newHookCmd agrupa los handlers internos que invocan los git hooks.
@@ -34,7 +34,7 @@ func newHookCheckoutCmd() *cobra.Command {
 		Short: "Invocado por post-checkout",
 		RunE: func(_ *cobra.Command, args []string) error {
 			defer recover()
-			if os.Getenv("RAGIT_DISABLED") != "" {
+			if os.Getenv("DEVFLOW_DISABLED") != "" {
 				return nil
 			}
 			prevBranch, newBranch, repo := args[0], args[1], args[2]
@@ -52,20 +52,20 @@ func newHookCheckoutCmd() *cobra.Command {
 			session, err := store.Stop(minSecs, idleSecs)
 			if err == nil && session != nil && !session.Skipped {
 				ok, reason := tryWorklog(cfg, store, session.JiraKey, session.Seconds, session.Started.Format("2006-01-02T15:04:05Z"),
-					fmt.Sprintf("[ragit] Branch: %s", session.Branch))
+					fmt.Sprintf("[devflow] Branch: %s", session.Branch))
 				if ok {
-					fmt.Printf("[ragit] %s: %s imputados ✓\n", session.JiraKey, fmtDuration(session.Seconds))
+					fmt.Printf("[devflow] %s: %s imputados ✓\n", session.JiraKey, fmtDuration(session.Seconds))
 				} else {
-					fmt.Printf("[ragit] %s: %s → guardado en pending\n", session.JiraKey, fmtDuration(session.Seconds))
+					fmt.Printf("[devflow] %s: %s → guardado en pending\n", session.JiraKey, fmtDuration(session.Seconds))
 					if reason != "" {
-						fmt.Printf("[ragit] Razón: %s\n", reason)
+						fmt.Printf("[devflow] Razón: %s\n", reason)
 					}
 				}
 			}
 			newKey := git.ExtractJiraKey(newBranch, cfg.Defaults.BranchPattern)
 			if newKey != "" {
 				_ = store.Start(newBranch, newKey, repo)
-				fmt.Printf("[ragit] Iniciando tracking → %s en '%s'\n", newKey, newBranch)
+				fmt.Printf("[devflow] Iniciando tracking → %s en '%s'\n", newKey, newBranch)
 				transitionIfConfigured(cfg, newKey, cfg.Jira.Statuses.InProgress)
 			}
 			return nil
@@ -80,7 +80,7 @@ func newHookCommitCmd() *cobra.Command {
 		Short: "Invocado por post-commit",
 		RunE: func(_ *cobra.Command, args []string) error {
 			defer recover()
-			if os.Getenv("RAGIT_DISABLED") != "" {
+			if os.Getenv("DEVFLOW_DISABLED") != "" {
 				return nil
 			}
 			repo := args[0]
@@ -94,7 +94,7 @@ func newHookCommitCmd() *cobra.Command {
 			}
 			partial, err := store.SavePartial(repo, idleThreshold)
 			if err == nil && partial != nil {
-				fmt.Printf("[ragit] Parcial guardado: %s → %s\n", partial.JiraKey, fmtDuration(partial.PartialSeconds))
+				fmt.Printf("[devflow] Parcial guardado: %s → %s\n", partial.JiraKey, fmtDuration(partial.PartialSeconds))
 			}
 			return nil
 		},
@@ -113,33 +113,33 @@ func newHooksCmd() *cobra.Command {
 }
 
 const postCheckoutScript = `#!/bin/sh
-# ragit — post-checkout hook. No bloquea git si falla.
-[ -n "$RAGIT_DISABLED" ] && exit 0
+# devflow — post-checkout hook. No bloquea git si falla.
+[ -n "$DEVFLOW_DISABLED" ] && exit 0
 [ "$3" = "1" ] || exit 0
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
 PREV_BRANCH="$(git name-rev --name-only "$1" 2>/dev/null | sed 's/~[0-9]*$//' | sed 's|remotes/[^/]*/||')"
 NEW_BRANCH="$(git branch --show-current 2>/dev/null)"
-command -v ragit >/dev/null 2>&1 || exit 0
-ragit hook checkout "$PREV_BRANCH" "$NEW_BRANCH" "$REPO_ROOT" 2>/dev/null || true
+command -v devflow >/dev/null 2>&1 || exit 0
+devflow hook checkout "$PREV_BRANCH" "$NEW_BRANCH" "$REPO_ROOT" 2>/dev/null || true
 exit 0
 `
 
 const postCommitScript = `#!/bin/sh
-# ragit — post-commit hook. No bloquea git si falla.
-[ -n "$RAGIT_DISABLED" ] && exit 0
+# devflow — post-commit hook. No bloquea git si falla.
+[ -n "$DEVFLOW_DISABLED" ] && exit 0
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
-command -v ragit >/dev/null 2>&1 || exit 0
-ragit hook commit "$REPO_ROOT" 2>/dev/null || true
+command -v devflow >/dev/null 2>&1 || exit 0
+devflow hook commit "$REPO_ROOT" 2>/dev/null || true
 exit 0
 `
 
-const ragitMarker = "# ragit-hooks-managed"
+const devflowMarker = "# devflow-hooks-managed"
 
 func newHooksInstallCmd() *cobra.Command {
 	var repo string
 	cmd := &cobra.Command{
 		Use:   "install",
-		Short: "Instala los hooks de ragit (post-checkout, post-commit) en un repo",
+		Short: "Instala los hooks de devflow (post-checkout, post-commit) en un repo",
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if repo == "" {
 				r, err := git.RepoRoot()
@@ -161,8 +161,8 @@ func newHooksInstallCmd() *cobra.Command {
 			} {
 				p := filepath.Join(hooksDir, h.name)
 				existing, _ := os.ReadFile(p)
-				body := h.content + "\n" + ragitMarker + "\n"
-				if len(existing) > 0 && !strings.Contains(string(existing), ragitMarker) {
+				body := h.content + "\n" + devflowMarker + "\n"
+				if len(existing) > 0 && !strings.Contains(string(existing), devflowMarker) {
 					// concat preservando el hook previo
 					merged := strings.TrimRight(string(existing), "\n") + "\n\n" + body
 					if err := os.WriteFile(p, []byte(merged), 0o755); err != nil {
@@ -176,7 +176,7 @@ func newHooksInstallCmd() *cobra.Command {
 					fmt.Printf("✔ %s — instalado\n", h.name)
 				}
 			}
-			fmt.Println("\nHooks instalados. Para desactivarlos temporalmente: export RAGIT_DISABLED=1")
+			fmt.Println("\nHooks instalados. Para desactivarlos temporalmente: export DEVFLOW_DISABLED=1")
 
 			// ── Verificar credenciales y pedir las que falten ─────────────
 			fmt.Println()
@@ -189,7 +189,7 @@ func newHooksInstallCmd() *cobra.Command {
 				if promptYes(reader) {
 					_ = promptGitlab(reader)
 				} else {
-					fmt.Println("  ⚠ Sin GitLab ragit no puede crear MRs.")
+					fmt.Println("  ⚠ Sin GitLab devflow no puede crear MRs.")
 				}
 				fmt.Println()
 			} else {
@@ -219,7 +219,7 @@ func newHooksUninstallCmd() *cobra.Command {
 	var repo string
 	cmd := &cobra.Command{
 		Use:   "uninstall",
-		Short: "Elimina los hooks de ragit del repo",
+		Short: "Elimina los hooks de devflow del repo",
 		RunE: func(_ *cobra.Command, _ []string) error {
 			if repo == "" {
 				r, err := git.RepoRoot()
@@ -235,9 +235,9 @@ func newHooksUninstallCmd() *cobra.Command {
 	return cmd
 }
 
-// removeRagitHooks elimina el bloque ragit de los hooks del repo.
-// Si el hook sólo contenía ragit, borra el archivo.
-// Si había contenido previo, elimina sólo el bloque ragit.
+// removeRagitHooks elimina el bloque devflow de los hooks del repo.
+// Si el hook sólo contenía devflow, borra el archivo.
+// Si había contenido previo, elimina sólo el bloque devflow.
 func removeRagitHooks(repo string) error {
 	hooksDir := filepath.Join(repo, ".git", "hooks")
 	removed := false
@@ -247,14 +247,14 @@ func removeRagitHooks(repo string) error {
 		if err != nil {
 			continue // no existe, nada que hacer
 		}
-		if !strings.Contains(string(data), ragitMarker) {
+		if !strings.Contains(string(data), devflowMarker) {
 			continue // no es nuestro
 		}
-		// Separar el bloque ragit del contenido previo
-		parts := strings.SplitN(string(data), ragitMarker, 2)
+		// Separar el bloque devflow del contenido previo
+		parts := strings.SplitN(string(data), devflowMarker, 2)
 		before := strings.TrimRight(parts[0], "\n")
-		// Eliminar también el script ragit que precede al marker
-		// (empieza en la línea "#!/bin/sh\n# ragit —")
+		// Eliminar también el script devflow que precede al marker
+		// (empieza en la línea "#!/bin/sh\n# devflow —")
 		for _, prefix := range []string{postCheckoutScript, postCommitScript} {
 			before = strings.TrimSuffix(strings.TrimRight(before, "\n"), strings.TrimRight(prefix, "\n"))
 			before = strings.TrimRight(before, "\n")
@@ -268,27 +268,27 @@ func removeRagitHooks(repo string) error {
 			if err := os.WriteFile(p, []byte(before+"\n"), 0o755); err != nil {
 				return fmt.Errorf("actualizando %s: %w", p, err)
 			}
-			fmt.Printf("✔ %s — bloque ragit eliminado (hook previo preservado)\n", name)
+			fmt.Printf("✔ %s — bloque devflow eliminado (hook previo preservado)\n", name)
 		}
 		removed = true
 	}
 	if !removed {
-		fmt.Println("ℹ No se encontraron hooks de ragit en este repo.")
+		fmt.Println("ℹ No se encontraron hooks de devflow en este repo.")
 	}
 	return nil
 }
 
-// newUninstallCmd desinstala ragit completamente de un proyecto (solo hooks).
+// newUninstallCmd desinstala devflow completamente de un proyecto (solo hooks).
 func newUninstallCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "uninstall",
-		Short: "Elimina los hooks de ragit del proyecto actual",
-		Long: `Elimina los bloques ragit de post-checkout y post-commit.
+		Short: "Elimina los hooks de devflow del proyecto actual",
+		Long: `Elimina los bloques devflow de post-checkout y post-commit.
 
-La configuración personal (~/.config/ragit/config.yaml o
-~/Library/Application Support/ragit/config.yaml) NO se toca.`,
+La configuración personal (~/.config/devflow/config.yaml o
+~/Library/Application Support/devflow/config.yaml) NO se toca.`,
 		Example: `  cd ~/projects/mi-proyecto
-  ragit uninstall`,
+  devflow uninstall`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			repo, err := git.RepoRoot()
 			if err != nil {
@@ -297,7 +297,7 @@ La configuración personal (~/.config/ragit/config.yaml o
 			if err := removeRagitHooks(repo); err != nil {
 				return err
 			}
-			fmt.Println("\nragit desinstalado de este proyecto.")
+			fmt.Println("\ndevflow desinstalado de este proyecto.")
 			fmt.Println("Tu config personal no se ha tocado.")
 			return nil
 		},
@@ -331,7 +331,7 @@ func readPassword() string {
 
 func promptGitlab(r *bufio.Reader) error {
 	fmt.Println()
-	fmt.Print("  URL de GitLab (ej. https://gitlab.miempresa.com): ")
+	fmt.Print("  URL de GitLab (ej. https://gitlab.example.com): ")
 	host, _ := r.ReadString('\n')
 	host = strings.TrimSpace(host)
 
@@ -351,7 +351,7 @@ func promptGitlab(r *bufio.Reader) error {
 
 func promptJira(r *bufio.Reader) error {
 	fmt.Println()
-	fmt.Print("  URL de Jira (ej. https://miempresa.atlassian.net): ")
+	fmt.Print("  URL de Jira (ej. https://your-company.atlassian.net): ")
 	url, _ := r.ReadString('\n')
 	url = strings.TrimSpace(url)
 

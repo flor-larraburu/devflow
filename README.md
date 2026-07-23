@@ -1,25 +1,43 @@
-# ragit
+# DevFlow
 
-Wrapper de `git` para crear y gestionar Merge Requests en un **GitLab on-prem**, con integración opcional con **Jira** (tracking de tiempo, transiciones de estado, worklogs) y soporte para **stacked MRs** y **notificaciones** de MRs obsoletas.
+CLI profesional para gestión de Merge Requests en GitLab con tracking de tiempo en Jira.
 
-```
-ragit push        # git push + crea MR
-ragit mr ready    # quita el Draft y transita a "en revisión"
-ragit status      # tiempo de hoy y sesión activa del tracker
-ragit doctor      # chequeo integral de configuración
+## Características
+
+- Crear MRs desde la terminal con un solo comando
+- Time tracking automático con hooks de Git
+- Imputación a Jira con worklog automático
+- Gestión de ramas apiladas (stacked PRs)
+- Notificaciones de MRs obsoletas a Slack/Teams/Email
+- Configuración guiada interactiva
+
+```bash
+devflow push        # git push + crea MR
+devflow mr ready    # quita el Draft y transita a "en revisión"
+devflow status      # tiempo de hoy y sesión activa del tracker
+devflow doctor      # chequeo integral de configuración
 ```
 
 ---
 
-## Getting started
+## Instalación Rápida
 
-### 1. Instala y compila
+```bash
+git clone https://github.com/tu-usuario/devflow.git
+cd devflow
+make install
+```
+
+Esto ejecutará el instalador interactivo que te guiará a través de la configuración.
+
+### Instalación Manual
 
 ```bash
 brew install go
-git clone <url-del-repo> ~/dev/ragit
-cd ~/dev/ragit
-make install
+git clone https://github.com/tu-usuario/devflow.git ~/dev/devflow
+cd ~/dev/devflow
+make install-quick
+devflow init
 ```
 
 Guía detallada en [`docs/installation.md`](./docs/installation.md).
@@ -33,11 +51,11 @@ echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-### 3. Activa ragit en cada repo
+### 3. Activa devflow en cada repo
 
 ```bash
 cd /ruta/al/repo
-ragit hooks install
+devflow hooks install
 ```
 
 La primera vez te pedirá los tokens uno a uno y creará la config global automáticamente:
@@ -47,13 +65,13 @@ La primera vez te pedirá los tokens uno a uno y creará la config global autom�
 ✔ post-commit   — instalado
 
 ⚠ GitLab no está configurado. ¿Configurarlo ahora? (S/n): s
-  URL de GitLab: https://gitlab.miempresa.com
+  URL de GitLab: https://gitlab.example.com
   Token (glpat-...): ········
   ✔ GitLab guardado.
 
 ℹ Jira no está configurado (opcional). ¿Configurarlo ahora? (s/N): s
-  URL de Jira: https://miempresa.atlassian.net
-  Email: yo@empresa.com
+  URL de Jira: https://your-company.atlassian.net
+  Email: user@example.com
   Token (ATATT...): ········
   ✔ Jira guardado.
 ```
@@ -63,7 +81,7 @@ La primera vez te pedirá los tokens uno a uno y creará la config global autom�
 ### 4. Verifica
 
 ```bash
-ragit doctor   # debe mostrar ✓ en GitLab API, Jira API y hooks
+devflow doctor   # debe mostrar ✓ en GitLab API, Jira API y hooks
 ```
 
 ---
@@ -71,12 +89,12 @@ ragit doctor   # debe mostrar ✓ en GitLab API, Jira API y hooks
 ## Flujo de trabajo
 
 ```bash
-ragit stack new feature/QMS-123-nuevo-boton
+devflow stack new feature/QMS-123-nuevo-boton
 # ... trabajas y haces commits normalmente ...
-ragit push          # git push + crea MR contra develop
-ragit mr ready      # cuando esté lista para review
-ragit status        # tiempo de hoy y sesión activa
-ragit stop          # pausa el timer e imputa a Jira
+devflow push          # git push + crea MR contra develop
+devflow mr ready      # cuando esté lista para review
+devflow status        # tiempo de hoy y sesión activa
+devflow stop          # pausa el timer e imputa a Jira
 ```
 
 ---
@@ -87,9 +105,9 @@ La config es global por usuario — vive fuera de cualquier repo y nunca se sube
 
 | SO      | Ruta                                              |
 | ------- | ------------------------------------------------- |
-| macOS   | `~/Library/Application Support/ragit/config.yaml` |
-| Linux   | `~/.config/ragit/config.yaml`                     |
-| Windows | `%APPDATA%\ragit\config.yaml`                     |
+| macOS   | `~/Library/Application Support/devflow/config.yaml` |
+| Linux   | `~/.config/devflow/config.yaml`                     |
+| Windows | `%APPDATA%\devflow\config.yaml`                     |
 
 Si prefieres crearla a mano o ajustar opciones avanzadas (branch pattern, idle threshold, stale…): [`docs/configuration.md`](./docs/configuration.md).
 
@@ -113,19 +131,19 @@ Si prefieres crearla a mano o ajustar opciones avanzadas (branch pattern, idle t
 
 | Comando                                  | Descripción                                                        |
 | ---------------------------------------- | ------------------------------------------------------------------ |
-| `ragit push`                             | `git push` + crea MR hacia la rama destino.                        |
-| `ragit publish`                          | `git push --set-upstream` de la rama actual.                       |
-| `ragit get -t <rama>`                    | Trae `<rama>` y la mergea en la actual.                            |
-| `ragit mr ready`                         | Quita el prefijo _Draft_ de la MR y transita Jira a "en revisión". |
-| `ragit mrs`                              | Lista las MRs abiertas del proyecto.                               |
-| `ragit stale [--notify]`                 | MRs sin actividad más allá del umbral.                             |
-| `ragit stack new / list / update`        | Ramas apiladas.                                                    |
-| `ragit status`                           | Tiempo de hoy y sesión activa.                                     |
-| `ragit log`                              | Resumen semanal por tarea.                                         |
-| `ragit stop` / `ragit restart`           | Pausa / reanuda el timer.                                          |
-| `ragit pending [--retry]` / `ragit sync` | Worklogs pendientes de imputar.                                    |
-| `ragit hooks install`                    | Instala los git hooks del tracker.                                 |
-| `ragit doctor`                           | Chequeo integral de configuración, conectividad y estado.          |
+| `devflow push`                             | `git push` + crea MR hacia la rama destino.                        |
+| `devflow publish`                          | `git push --set-upstream` de la rama actual.                       |
+| `devflow get -t <rama>`                    | Trae `<rama>` y la mergea en la actual.                            |
+| `devflow mr ready`                         | Quita el prefijo _Draft_ de la MR y transita Jira a "en revisión". |
+| `devflow mrs`                              | Lista las MRs abiertas del proyecto.                               |
+| `devflow stale [--notify]`                 | MRs sin actividad más allá del umbral.                             |
+| `devflow stack new / list / update`        | Ramas apiladas.                                                    |
+| `devflow status`                           | Tiempo de hoy y sesión activa.                                     |
+| `devflow log`                              | Resumen semanal por tarea.                                         |
+| `devflow stop` / `devflow restart`           | Pausa / reanuda el timer.                                          |
+| `devflow pending [--retry]` / `devflow sync` | Worklogs pendientes de imputar.                                    |
+| `devflow hooks install`                    | Instala los git hooks del tracker.                                 |
+| `devflow doctor`                           | Chequeo integral de configuración, conectividad y estado.          |
 
 Detalle de flags y ejemplos en [`docs/commands.md`](./docs/commands.md).
 
@@ -133,10 +151,11 @@ Detalle de flags y ejemplos en [`docs/commands.md`](./docs/commands.md).
 
 ## Contribuir
 
-- Desarrollo: `make build` (compila en `bin/ragit`), `make test`, `make lint`, `make tidy`.
-- El módulo Go es `ragit`, entrypoint en `cmd/ragit`.
+- Desarrollo: `make build` (compila en `bin/devflow`), `make test`, `make lint`, `make tidy`.
+- El módulo Go es `devflow`, entrypoint en `cmd/devflow`.
 - Antes de abrir una MR: `make test && make lint`.
+- Build multiplataforma: `make build-all` genera binarios para macOS, Linux y Windows.
 
 ## Licencia
 
-Uso interno.
+MIT License - ver [LICENSE](./LICENSE) para más detalles.

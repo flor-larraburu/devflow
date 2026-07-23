@@ -1,4 +1,4 @@
-module ragit
+module devflow
 
 go 1.26.2
 

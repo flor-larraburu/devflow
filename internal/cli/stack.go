@@ -6,10 +6,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/gitlab"
-	"ragit/internal/stack"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/gitlab"
+	"devflow/internal/stack"
 )
 
 func newStackCmd() *cobra.Command {

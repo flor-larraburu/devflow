@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/git"
+	"devflow/internal/git"
 )
 
 func newGetCmd() *cobra.Command {
@@ -34,7 +34,7 @@ func newGetCmd() *cobra.Command {
 			stashed := false
 			if dirty {
 				fmt.Println("→ Stashing cambios locales…")
-				if err := git.Stash("ragit-get"); err != nil {
+				if err := git.Stash("devflow-get"); err != nil {
 					return fmt.Errorf("git stash falló: %w", err)
 				}
 				stashed = true

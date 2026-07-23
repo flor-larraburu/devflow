@@ -8,12 +8,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/gitlab"
-	"ragit/internal/mrtpl"
-	"ragit/internal/repocfg"
-	"ragit/internal/stack"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/gitlab"
+	"devflow/internal/mrtpl"
+	"devflow/internal/repocfg"
+	"devflow/internal/stack"
 )
 
 func newPushCmd() *cobra.Command {
@@ -62,7 +62,7 @@ func newPushCmd() *cobra.Command {
 						}
 					}
 				}
-				// 2. Config: .ragit.yaml → config global
+				// 2. Config: .devflow.yaml → config global
 				if target == "" {
 					target = cfg.Defaults.TargetBranch
 					if rc, err := repocfg.Load(); err == nil && rc.TargetBranch != "" {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/git"
+	"devflow/internal/git"
 )
 
 func newPublishCmd() *cobra.Command {

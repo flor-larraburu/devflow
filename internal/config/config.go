@@ -69,14 +69,14 @@ const (
 )
 
 const example = `gitlab:
-  host: https://gitlab.miempresa.com
+  host: https://gitlab.example.com
   token: glpat-xxxxxxxxxxxxxxxxxxxx
 
 # Opcional — sólo necesario para los comandos que integran con Jira
 # (status/log/stop/restart/pending/sync, mr ready, push --jira…).
 # jira:
-#   url: https://miempresa.atlassian.net
-#   user: yo@empresa.com
+#   url: https://your-company.atlassian.net
+#   user: user@example.com
 #   token: ATATT...
 #   statuses:
 #     in_progress: "En progreso"
@@ -98,7 +98,7 @@ defaults:
 #   notify_channel: ""  # https://hooks.slack.com/... | https://*.webhook.office.com/... | smtp:host:port:user:pwd:to
 `
 
-// LocalPath devuelve "" siempre (soporte .ragit.yaml eliminado).
+// LocalPath devuelve "" siempre (soporte .devflow.yaml eliminado).
 // Se mantiene para no romper referencias en doctor/hook.
 func LocalPath() string { return "" }
 
@@ -107,18 +107,18 @@ func Path() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "ragit", "config.yaml"), nil
+	return filepath.Join(dir, "devflow", "config.yaml"), nil
 }
 
 // DataDir devuelve el directorio donde se guarda el estado persistente del
 // tracker (state.json, pending.json, time_log.json, stack.json). En macOS:
-// ~/Library/Application Support/ragit/data
+// ~/Library/Application Support/devflow/data
 func DataDir() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "ragit", "data"), nil
+	return filepath.Join(dir, "devflow", "data"), nil
 }
 
 func Load() (*Config, error) {

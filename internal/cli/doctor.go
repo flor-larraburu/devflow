@@ -8,14 +8,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/jira"
-	"ragit/internal/notify"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/jira"
+	"devflow/internal/notify"
 )
 
 // requiredScopes son los scopes mínimos del token de GitLab para que
-// `ragit push` pueda crear MRs. `api` ya incluye todo lo necesario.
+// `devflow push` pueda crear MRs. `api` ya incluye todo lo necesario.
 var requiredScopes = []string{"api"}
 
 func missingScopes(have, need []string) []string {
@@ -39,7 +39,7 @@ func newDoctorCmd() *cobra.Command {
 		RunE: func(_ *cobra.Command, _ []string) error {
 			d := &doctor{}
 			defer d.summary()
-			fmt.Print("\n── ragit doctor ────────────────────────────────\n\n")
+			fmt.Print("\n── devflow doctor ────────────────────────────────\n\n")
 
 			cfg, err := config.Load()
 			if err != nil {
@@ -115,13 +115,13 @@ func newDoctorCmd() *cobra.Command {
 					p := filepath.Join(hooksDir, h)
 					b, err := os.ReadFile(p)
 					if err != nil {
-						d.warn("hook/"+h, "no instalado", "ragit hooks install")
+						d.warn("hook/"+h, "no instalado", "devflow hooks install")
 						continue
 					}
-					if strings.Contains(string(b), ragitMarker) {
+					if strings.Contains(string(b), devflowMarker) {
 						d.ok("hook/"+h, "instalado")
 					} else {
-						d.warn("hook/"+h, "existe sin ragit", "ragit hooks install (se concatenará)")
+						d.warn("hook/"+h, "existe sin devflow", "devflow hooks install (se concatenará)")
 					}
 				}
 			} else {
@@ -152,13 +152,13 @@ func newDoctorCmd() *cobra.Command {
 				if len(pending) == 0 {
 					d.ok("Worklogs pendientes", "ninguno")
 				} else {
-					d.warn("Worklogs pendientes", fmt.Sprintf("%d", len(pending)), "ragit pending --retry")
+					d.warn("Worklogs pendientes", fmt.Sprintf("%d", len(pending)), "devflow pending --retry")
 				}
 			}
 
 			// Notify channel
 			if cfg.Stale.NotifyChannel == "" {
-				d.warn("notify_channel", "no configurado", "opcional, para 'ragit stale --notify'")
+				d.warn("notify_channel", "no configurado", "opcional, para 'devflow stale --notify'")
 			} else {
 				d.ok("notify_channel", notify.Channel(cfg.Stale.NotifyChannel))
 			}

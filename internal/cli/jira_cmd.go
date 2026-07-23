@@ -10,11 +10,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/jira"
-	"ragit/internal/repocfg"
-	"ragit/internal/stack"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/jira"
+	"devflow/internal/repocfg"
+	"devflow/internal/stack"
 )
 
 func newJiraCmd() *cobra.Command {
@@ -27,19 +27,19 @@ func newJiraCmd() *cobra.Command {
 	return cmd
 }
 
-// ── ragit jira init ───────────────────────────────────────────────────────
+// ── devflow jira init ───────────────────────────────────────────────────────
 
 func newJiraInitCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "init",
-		Short: "Crea .ragit.yaml en el repo con la config del proyecto Jira",
+		Short: "Crea .devflow.yaml en el repo con la config del proyecto Jira",
 		Long: `Guía interactiva para configurar el proyecto Jira de este repositorio.
-Genera .ragit.yaml (sin credenciales — se puede commitear) con:
+Genera .devflow.yaml (sin credenciales — se puede commitear) con:
   - Clave del proyecto Jira (p. ej. PEOIT)
   - Tipo de issue por defecto (Story / Task / Bug)
   - Prefijo de rama (feature / fix / chore)`,
 		Example: `  cd ~/projects/operations
-  ragit jira init`,
+  devflow jira init`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			reader := bufio.NewReader(os.Stdin)
 
@@ -58,7 +58,7 @@ Genera .ragit.yaml (sin credenciales — se puede commitear) con:
 			}
 
 			fmt.Println()
-			fmt.Println("── ragit jira init ─────────────────────────────")
+			fmt.Println("── devflow jira init ─────────────────────────────")
 			fmt.Println()
 
 			// Rama destino
@@ -127,13 +127,13 @@ Genera .ragit.yaml (sin credenciales — se puede commitear) con:
 			fmt.Printf("\n✔ Guardado: %s\n", saved)
 			fmt.Println()
 			fmt.Println("  Puedes commitearlo para que todo el equipo lo tenga:")
-			fmt.Printf("    git add %s && git commit -m \"chore: añadir config ragit jira\"\n", repocfg.Filename)
+			fmt.Printf("    git add %s && git commit -m \"chore: añadir config devflow jira\"\n", repocfg.Filename)
 			return nil
 		},
 	}
 }
 
-// ── ragit jira create ─────────────────────────────────────────────────────
+// ── devflow jira create ─────────────────────────────────────────────────────
 
 func newJiraCreateCmd() *cobra.Command {
 	var (
@@ -149,30 +149,30 @@ func newJiraCreateCmd() *cobra.Command {
 		Long: `Crea un issue en Jira de forma interactiva y hace checkout de la rama
 correspondiente (feature/PEOIT-567-titulo-del-issue).
 
-Lee la configuración del proyecto desde .ragit.yaml del repo actual.
+Lee la configuración del proyecto desde .devflow.yaml del repo actual.
 Si no existe, usa los flags o te lo pregunta.`,
-		Example: `  ragit jira create
-  ragit jira create "Nuevo botón de login"
-  ragit jira create "Fix crash en iOS" --type Bug --prefix fix`,
+		Example: `  devflow jira create
+  devflow jira create "Nuevo botón de login"
+  devflow jira create "Fix crash en iOS" --type Bug --prefix fix`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load()
 			if err != nil {
 				return err
 			}
 			if !cfg.Jira.Enabled() {
-				return fmt.Errorf("Jira no está configurado. Ejecuta: ragit init")
+				return fmt.Errorf("Jira no está configurado. Ejecuta: devflow init")
 			}
 
 			reader := bufio.NewReader(os.Stdin)
 
-			// Cargar .ragit.yaml si existe
+			// Cargar .devflow.yaml si existe
 			rc, _ := repocfg.Load()
 			if rc == nil {
 				rc = &repocfg.Config{}
 			}
 
 			fmt.Println()
-			fmt.Println("── ragit jira create ───────────────────────────")
+			fmt.Println("── devflow jira create ───────────────────────────")
 			fmt.Println()
 
 			// Proyecto
@@ -280,7 +280,7 @@ Si no existe, usa los flags o te lo pregunta.`,
 				}
 				fmt.Printf("  ✔ Rama creada y activa: %s\n", branchName)
 
-				// Registrar en el stack para que ragit push sepa el destino
+				// Registrar en el stack para que devflow push sepa el destino
 				if parentBranch != "" {
 					if dataDir, err := config.DataDir(); err == nil {
 						if repoRoot, err := git.RepoRoot(); err == nil {

@@ -7,14 +7,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/notify"
+	"devflow/internal/config"
+	"devflow/internal/notify"
 )
 
 func newConfigCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
-		Short: "Gestiona la configuración de ragit",
+		Short: "Gestiona la configuración de devflow",
 	}
 	cmd.AddCommand(newConfigNotifyCmd())
 	return cmd
@@ -25,7 +25,7 @@ func newConfigNotifyCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "notify <url>",
-		Short: "Configura el canal de notificaciones para ragit stale --notify",
+		Short: "Configura el canal de notificaciones para devflow stale --notify",
 		Long: `Guarda la URL del canal en stale.notify_channel de config.yaml.
 
 Formatos aceptados:
@@ -34,11 +34,11 @@ Formatos aceptados:
   smtp:host:port:user:password:destinatario       → SMTP / Teams por correo
 
 Ejemplo Teams por correo del canal:
-  ragit config notify "smtp:smtp.office365.com:587:yo@empresa.com:PASS:canal@emea.teams.ms"
+  devflow config notify "smtp:smtp.office365.com:587:user@example.com:PASS:channel@emea.teams.ms"
 
 Usa --test para enviar un mensaje de prueba al canal configurado.`,
-		Example: `  ragit config notify "smtp:smtp.office365.com:587:yo@empresa.com:PASS:c613dfac@emea.teams.ms"
-  ragit config notify --test`,
+		Example: `  devflow config notify "smtp:smtp.office365.com:587:user@example.com:PASS:channel@emea.teams.ms"
+  devflow config notify --test`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// -- modo --test: usa el canal ya guardado
 			if test && len(args) == 0 {
@@ -47,13 +47,13 @@ Usa --test para enviar un mensaje de prueba al canal configurado.`,
 					return err
 				}
 				if cfg.Stale.NotifyChannel == "" {
-					return fmt.Errorf("stale.notify_channel no está configurado. Pásalo como argumento:\n  ragit config notify \"smtp:...\"")
+					return fmt.Errorf("stale.notify_channel no está configurado. Pásalo como argumento:\n  devflow config notify \"smtp:...\"")
 				}
 				return sendTest(cfg.Stale.NotifyChannel)
 			}
 
 			if len(args) == 0 {
-				return fmt.Errorf("falta la URL del canal. Uso: ragit config notify <url>")
+				return fmt.Errorf("falta la URL del canal. Uso: devflow config notify <url>")
 			}
 
 			channel := strings.TrimSpace(args[0])
@@ -76,8 +76,8 @@ Usa --test para enviar un mensaje de prueba al canal configurado.`,
 			}
 
 			fmt.Println()
-			fmt.Println("  Pruébalo con:  ragit config notify --test")
-			fmt.Println("  O directamente: ragit stale --notify")
+			fmt.Println("  Pruébalo con:  devflow config notify --test")
+			fmt.Println("  O directamente: devflow stale --notify")
 			return nil
 		},
 	}
@@ -90,8 +90,8 @@ func sendTest(channel string) error {
 	fmt.Printf("\nEnviando mensaje de prueba a %s (%s)…\n", channel, notify.Channel(channel))
 	err := notify.Send(
 		channel,
-		"ragit — prueba de notificación",
-		fmt.Sprintf("✅ Canal configurado correctamente en ragit.\n\n%s", time.Now().Format("02/01/2006 15:04")),
+		"devflow — prueba de notificación",
+		fmt.Sprintf("✅ Canal configurado correctamente en devflow.\n\n%s", time.Now().Format("02/01/2006 15:04")),
 		nil,
 	)
 	if err != nil {

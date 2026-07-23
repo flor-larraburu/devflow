@@ -5,13 +5,13 @@ Convención de este documento: los comandos se ejecutan **dentro de un repo git*
 Ayuda embebida:
 
 ```bash
-ragit --help
-ragit <comando> --help
+devflow --help
+devflow <comando> --help
 ```
 
 ---
 
-## `ragit push`
+## `devflow push`
 
 `git push` de la rama actual + creación de la MR hacia la rama destino.
 
@@ -39,24 +39,24 @@ ragit <comando> --help
 
 ```bash
 # push + MR contra develop
-ragit push
+devflow push
 
 # push contra main
-ragit push -t main
+devflow push -t main
 
 # crear rama y MR en un solo paso
-ragit push -b feature/QMS-123-nuevo-boton
+devflow push -b feature/QMS-123-nuevo-boton
 
 # push, esperar mergeabilidad y mergear
-ragit push --merge
+devflow push --merge
 
 # descripción larga desde archivo
-ragit push -F ./MR.md
+devflow push -F ./MR.md
 ```
 
 ---
 
-## `ragit publish`
+## `devflow publish`
 
 Alias amigable para `git push --set-upstream <remote> <rama-actual>`.
 
@@ -67,13 +67,13 @@ Alias amigable para `git push --set-upstream <remote> <rama-actual>`.
 | `--remote` | `-r` | `origin` | Remote al que publicar. |
 
 ```bash
-ragit publish
-ragit publish -r upstream
+devflow publish
+devflow publish -r upstream
 ```
 
 ---
 
-## `ragit get`
+## `devflow get`
 
 Trae los cambios de una rama y los mergea en la actual. Hace *stash* automático de los cambios locales y los restaura al final.
 
@@ -92,34 +92,34 @@ Flujo:
 5. `git stash pop`.
 
 ```bash
-ragit get -t develop
+devflow get -t develop
 ```
 
 ---
 
-## `ragit mr ready`
+## `devflow mr ready`
 
 Quita el prefijo `Draft:` de la MR abierta de la rama actual y transita la tarea Jira a `statuses.in_review` (si Jira está configurado y la key es detectable).
 
 ```bash
-ragit mr ready
+devflow mr ready
 ```
 
 ---
 
-## `ragit mrs`
+## `devflow mrs`
 
 Lista todas las MRs abiertas del proyecto detectado por el remote de la config.
 
 Muestra: iid, título, estado, reviewer principal e inactividad (desde la última nota/actividad).
 
 ```bash
-ragit mrs
+devflow mrs
 ```
 
 ---
 
-## `ragit stale`
+## `devflow stale`
 
 Lista las MRs sin actividad más allá de `stale.hours`.
 
@@ -130,23 +130,23 @@ Lista las MRs sin actividad más allá de `stale.hours`.
 | `--notify` | `false` | Envía la lista al canal `stale.notify_channel`. |
 
 ```bash
-ragit stale
-ragit stale --notify
+devflow stale
+devflow stale --notify
 ```
 
 Ver [notifications.md](./notifications.md) para configurar el canal.
 
 ---
 
-## `ragit stack`
+## `devflow stack`
 
 Gestión de ramas apiladas. Ver [stack.md](./stack.md) para la guía completa.
 
 | Sub-comando | Descripción |
 |-------------|-------------|
-| `ragit stack new <rama>`    | Crea `<rama>` desde la actual, hace checkout y la registra apilada. |
-| `ragit stack list`          | Muestra el árbol de ramas apiladas del repo actual. |
-| `ragit stack update <rama>` | Tras mergear `<rama>`, cambia el target de sus hijas al target por defecto y las mergea. |
+| `devflow stack new <rama>`    | Crea `<rama>` desde la actual, hace checkout y la registra apilada. |
+| `devflow stack list`          | Muestra el árbol de ramas apiladas del repo actual. |
+| `devflow stack update <rama>` | Tras mergear `<rama>`, cambia el target de sus hijas al target por defecto y las mergea. |
 
 ---
 
@@ -154,39 +154,39 @@ Gestión de ramas apiladas. Ver [stack.md](./stack.md) para la guía completa.
 
 Estos comandos requieren Jira configurado para imputar; sin él, todo se acumula en `pending.json`.
 
-### `ragit status`
+### `devflow status`
 
 Muestra el tiempo acumulado **hoy** por tarea y la sesión activa.
 
 ```bash
-ragit status
+devflow status
 ```
 
-### `ragit log`
+### `devflow log`
 
 Resumen de horas por tarea de la **semana actual** con total.
 
 ```bash
-ragit log
+devflow log
 ```
 
-### `ragit stop`
+### `devflow stop`
 
 Pausa el timer e imputa lo acumulado a Jira. Si la sesión dura menos de 1 minuto, no se imputa.
 
 ```bash
-ragit stop
+devflow stop
 ```
 
-### `ragit restart`
+### `devflow restart`
 
 Reanuda el timer pausado.
 
 ```bash
-ragit restart
+devflow restart
 ```
 
-### `ragit pending`
+### `devflow pending`
 
 Lista los worklogs guardados que aún no se han imputado a Jira.
 
@@ -195,16 +195,16 @@ Lista los worklogs guardados que aún no se han imputado a Jira.
 | `--retry` | `false` | Intenta imputar todos los pendientes ahora. |
 
 ```bash
-ragit pending
-ragit pending --retry
+devflow pending
+devflow pending --retry
 ```
 
-### `ragit sync`
+### `devflow sync`
 
 Alias operativo para reintentar la imputación de pendientes. Se recomienda si has estado sin red.
 
 ```bash
-ragit sync
+devflow sync
 ```
 
 ---
@@ -213,30 +213,30 @@ ragit sync
 
 Ver [hooks.md](./hooks.md) para el detalle.
 
-### `ragit hooks install`
+### `devflow hooks install`
 
-Instala los hooks `post-checkout` y `post-commit` en el repo actual (o en el que indiques con `--repo`). Si ya existían hooks propios, `ragit` los concatena preservando el contenido previo.
+Instala los hooks `post-checkout` y `post-commit` en el repo actual (o en el que indiques con `--repo`). Si ya existían hooks propios, `devflow` los concatena preservando el contenido previo.
 
 | Flag | Default | Descripción |
 |------|---------|-------------|
 | `--repo` | (repo actual) | Ruta al repo destino. |
 
 ```bash
-ragit hooks install
-ragit hooks install --repo ~/dev/otro-repo
+devflow hooks install
+devflow hooks install --repo ~/dev/otro-repo
 ```
 
 Para desactivar temporalmente el tracker sin desinstalar los hooks:
 
 ```bash
-export RAGIT_DISABLED=1
+export DEVFLOW_DISABLED=1
 ```
 
-> `ragit hook checkout|commit` son sub-comandos internos invocados por los propios hooks. No están pensados para uso manual.
+> `devflow hook checkout|commit` son sub-comandos internos invocados por los propios hooks. No están pensados para uso manual.
 
 ---
 
-## `ragit doctor`
+## `devflow doctor`
 
 Chequeo integral:
 
@@ -248,13 +248,13 @@ Chequeo integral:
 - Notificaciones configuradas.
 
 ```bash
-ragit doctor
+devflow doctor
 ```
 
 Devuelve un resumen `✓ / ⚠ / ✗` y sugiere el siguiente paso para cada aviso o error.
 
 ---
 
-## `ragit --version`
+## `devflow --version`
 
 Muestra la versión del binario.

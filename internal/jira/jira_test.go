@@ -30,7 +30,7 @@ func newTestServer(t *testing.T, handler func(http.ResponseWriter, *http.Request
 		handler(w, r, rec)
 	}))
 	t.Cleanup(srv.Close)
-	c := New(srv.URL, "me@x.com", "tkn")
+	c := New(srv.URL, "test@example.com", "tkn")
 	return c, rec
 }
 

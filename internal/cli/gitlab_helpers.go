@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"ragit/internal/config"
-	"ragit/internal/gitlab"
+	"devflow/internal/config"
+	"devflow/internal/gitlab"
 )
 
 func gitlabClient(cfg *config.Config) *gitlab.Client {

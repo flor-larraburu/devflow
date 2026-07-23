@@ -1,6 +1,6 @@
 # Notificaciones
 
-`ragit stale --notify` envía la lista de MRs obsoletas al canal definido en `stale.notify_channel`. El formato del string decide el backend.
+`devflow stale --notify` envía la lista de MRs obsoletas al canal definido en `stale.notify_channel`. El formato del string decide el backend.
 
 ## Slack
 
@@ -17,7 +17,7 @@ stale:
 
 ```yaml
 stale:
-  notify_channel: https://miempresa.webhook.office.com/webhookb2/...
+  notify_channel: https://example.webhook.office.com/webhookb2/...
 ```
 
 1. En Teams: canal → *Connectors → Incoming Webhook*.
@@ -32,7 +32,7 @@ Cualquier URL `https://` que no sea Slack/Teams se envía como payload tipo Slac
 
 ```yaml
 stale:
-  notify_channel: "smtp:smtp.miempresa.com:587:user:password:destinatario@empresa.com"
+  notify_channel: "smtp:smtp.example.com:587:user:password:recipient@example.com"
 ```
 
 Formato: `smtp:host:port:user:password:to`.
@@ -43,12 +43,12 @@ Formato: `smtp:host:port:user:password:to`.
 
 ## Sin canal
 
-Si `notify_channel` está vacío, `ragit stale --notify` falla con un mensaje claro. Sin `--notify` sólo lista por stdout y no manda nada.
+Si `notify_channel` está vacío, `devflow stale --notify` falla con un mensaje claro. Sin `--notify` sólo lista por stdout y no manda nada.
 
 ## Diagnóstico
 
 ```bash
-ragit doctor
+devflow doctor
 ```
 
 Muestra el backend detectado (`slack`, `teams`, `webhook`, `smtp`) o `none`.

@@ -9,11 +9,11 @@ func TestParseRemote(t *testing.T) {
 		path     string
 		wantErr  bool
 	}{
-		{"git@gitlab.miempresa.com:grupo/repo.git", "gitlab.miempresa.com", "grupo/repo", false},
-		{"git@gitlab.miempresa.com:grupo/sub/repo.git", "gitlab.miempresa.com", "grupo/sub/repo", false},
-		{"https://gitlab.miempresa.com/grupo/repo.git", "gitlab.miempresa.com", "grupo/repo", false},
-		{"https://gitlab.miempresa.com/grupo/sub/repo", "gitlab.miempresa.com", "grupo/sub/repo", false},
-		{"ssh://git@gitlab.miempresa.com:2222/grupo/repo.git", "gitlab.miempresa.com:2222", "grupo/repo", false},
+		{"git@gitlab.example.com:grupo/repo.git", "gitlab.example.com", "grupo/repo", false},
+		{"git@gitlab.example.com:grupo/sub/repo.git", "gitlab.example.com", "grupo/sub/repo", false},
+		{"https://gitlab.example.com/grupo/repo.git", "gitlab.example.com", "grupo/repo", false},
+		{"https://gitlab.example.com/grupo/sub/repo", "gitlab.example.com", "grupo/sub/repo", false},
+		{"ssh://git@gitlab.example.com:2222/grupo/repo.git", "gitlab.example.com:2222", "grupo/repo", false},
 		{"", "", "", true},
 		{"not-a-url", "", "", true},
 	}

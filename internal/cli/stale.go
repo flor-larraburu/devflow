@@ -6,9 +6,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/notify"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/notify"
 )
 
 func newStaleCmd() *cobra.Command {
@@ -94,7 +94,7 @@ func newStaleCmd() *cobra.Command {
 						WebURL: s.URL, Reviewer: s.Reviewer, InactiveFor: s.InactiveFor,
 					})
 				}
-				subject := fmt.Sprintf("[ragit] %d MRs sin actividad > %.0fh", len(staleList), thresholdHours)
+				subject := fmt.Sprintf("[devflow] %d MRs sin actividad > %.0fh", len(staleList), thresholdHours)
 				text := subject + "\nRevisar y solicitar review o cerrar."
 				if err := notify.Send(cfg.Stale.NotifyChannel, subject, text, notifyMRs); err != nil {
 					return fmt.Errorf("notificación: %w", err)

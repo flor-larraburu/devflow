@@ -1,4 +1,4 @@
-// Package repocfg gestiona .ragit.yaml — config por repositorio.
+// Package repocfg gestiona .devflow.yaml — config por repositorio.
 // Solo contiene settings del proyecto (sin credenciales): proyecto Jira,
 // tipo de issue, branch prefix, etc.
 package repocfg
@@ -14,7 +14,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const Filename = ".ragit.yaml"
+const Filename = ".devflow.yaml"
 
 // Config es la configuración de un repositorio concreto.
 type Config struct {
@@ -31,7 +31,7 @@ type JiraConfig struct {
 	TeamField        string `yaml:"team_field"`         // customfield del campo equipo, p. ej. customfield_10001
 }
 
-// Path devuelve la ruta al .ragit.yaml del repo actual, o "" si no estamos
+// Path devuelve la ruta al .devflow.yaml del repo actual, o "" si no estamos
 // dentro de un repo git.
 func Path() string {
 	out, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
@@ -45,7 +45,7 @@ func Path() string {
 	return filepath.Join(root, Filename)
 }
 
-// Load lee el .ragit.yaml del repo actual. Devuelve error si no existe o
+// Load lee el .devflow.yaml del repo actual. Devuelve error si no existe o
 // está malformado. Usa ErrNotExist si simplemente no existe.
 func Load() (*Config, error) {
 	p := Path()
@@ -72,7 +72,7 @@ func Load() (*Config, error) {
 	return &c, nil
 }
 
-// Write guarda la config en el .ragit.yaml del repo actual.
+// Write guarda la config en el .devflow.yaml del repo actual.
 func Write(c *Config) (string, error) {
 	p := Path()
 	if p == "" {
@@ -82,7 +82,7 @@ func Write(c *Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	header := "# ragit — configuración del proyecto (sin credenciales, se puede commitear)\n"
+	header := "# devflow — configuración del proyecto (sin credenciales, se puede commitear)\n"
 	if err := os.WriteFile(p, append([]byte(header), data...), 0o644); err != nil {
 		return "", err
 	}

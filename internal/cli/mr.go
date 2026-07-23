@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
+	"devflow/internal/config"
+	"devflow/internal/git"
 )
 
 func newMRCmd() *cobra.Command {

@@ -35,12 +35,12 @@ go version
 ### 2. Clonar y compilar
 
 ```bash
-git clone <url-del-repo-ragit> ~/dev/ragit
-cd ~/dev/ragit
+git clone <url-del-repo-devflow> ~/dev/devflow
+cd ~/dev/devflow
 make install
 ```
 
-`make install` ejecuta `go install ./cmd/ragit`, que deja el binario en `$(go env GOPATH)/bin/ragit` (por defecto `~/go/bin/ragit`).
+`make install` ejecuta `go install ./cmd/devflow`, que deja el binario en `$(go env GOPATH)/bin/devflow` (por defecto `~/go/bin/devflow`).
 
 ### 3. Añadir `GOPATH/bin` al `PATH`
 
@@ -59,21 +59,21 @@ source ~/.zshrc
 Comprueba que funciona:
 
 ```bash
-ragit --version
+devflow --version
 ```
 
 ### 4. Crear la configuración
 
 ```bash
-mkdir -p "$HOME/Library/Application Support/ragit"
-$EDITOR "$HOME/Library/Application Support/ragit/config.yaml"
+mkdir -p "$HOME/Library/Application Support/devflow"
+$EDITOR "$HOME/Library/Application Support/devflow/config.yaml"
 ```
 
 Contenido mínimo:
 
 ```yaml
 gitlab:
-  host: https://gitlab.miempresa.com
+  host: https://gitlab.example.com
   token: glpat-xxxxxxxxxxxxxxxxxxxx
 
 defaults:
@@ -89,13 +89,13 @@ Dentro de cada repo:
 
 ```bash
 cd /ruta/al/repo
-ragit hooks install
+devflow hooks install
 ```
 
 ### 6. Verificar
 
 ```bash
-ragit doctor
+devflow doctor
 ```
 
 ---
@@ -119,12 +119,12 @@ git --version
 ### 2. Clonar y compilar
 
 ```powershell
-git clone <url-del-repo-ragit> $HOME\dev\ragit
-cd $HOME\dev\ragit
-go install .\cmd\ragit
+git clone <url-del-repo-devflow> $HOME\dev\devflow
+cd $HOME\dev\devflow
+go install .\cmd\devflow
 ```
 
-Esto instala `ragit.exe` en `$(go env GOPATH)\bin`, normalmente `C:\Users\<tu-usuario>\go\bin`.
+Esto instala `devflow.exe` en `$(go env GOPATH)\bin`, normalmente `C:\Users\<tu-usuario>\go\bin`.
 
 ### 3. Añadir `GOPATH\bin` al `PATH`
 
@@ -142,7 +142,7 @@ $goBin = (go env GOPATH) + "\bin"
 Cierra y vuelve a abrir PowerShell. Verifica:
 
 ```powershell
-ragit --version
+devflow --version
 ```
 
 ### 4. Crear la configuración
@@ -150,15 +150,15 @@ ragit --version
 En Windows la configuración vive en:
 
 ```
-%APPDATA%\ragit\config.yaml
+%APPDATA%\devflow\config.yaml
 ```
 
-Es decir, algo como `C:\Users\<tu-usuario>\AppData\Roaming\ragit\config.yaml`.
+Es decir, algo como `C:\Users\<tu-usuario>\AppData\Roaming\devflow\config.yaml`.
 
 Crear el archivo:
 
 ```powershell
-$cfgDir = "$env:APPDATA\ragit"
+$cfgDir = "$env:APPDATA\devflow"
 New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
 notepad "$cfgDir\config.yaml"
 ```
@@ -167,7 +167,7 @@ Contenido mínimo:
 
 ```yaml
 gitlab:
-  host: https://gitlab.miempresa.com
+  host: https://gitlab.example.com
   token: glpat-xxxxxxxxxxxxxxxxxxxx
 
 defaults:
@@ -181,15 +181,15 @@ Los hooks son scripts `sh`; en Windows necesitas **Git Bash** o **WSL** (Git par
 
 ```powershell
 cd C:\ruta\al\repo
-ragit hooks install
+devflow hooks install
 ```
 
-> Si abres el repo desde una shell sin `sh` disponible, los hooks no se ejecutarán, pero los comandos `ragit push`, `ragit status`, etc. siguen funcionando.
+> Si abres el repo desde una shell sin `sh` disponible, los hooks no se ejecutarán, pero los comandos `devflow push`, `devflow status`, etc. siguen funcionando.
 
 ### 6. Verificar
 
 ```powershell
-ragit doctor
+devflow doctor
 ```
 
 ---
@@ -202,7 +202,7 @@ Desde la carpeta donde clonaste el repo:
 git pull
 make install        # macOS / Linux
 # o en Windows:
-go install .\cmd\ragit
+go install .\cmd\devflow
 ```
 
 ## Desinstalar
@@ -210,17 +210,17 @@ go install .\cmd\ragit
 macOS / Linux:
 
 ```bash
-cd /ruta/a/ragit
+cd /ruta/a/devflow
 make uninstall
 ```
 
 Windows:
 
 ```powershell
-Remove-Item "$((go env GOPATH))\bin\ragit.exe"
+Remove-Item "$((go env GOPATH))\bin\devflow.exe"
 ```
 
 Para limpiar también los datos:
 
-- macOS: `rm -rf "$HOME/Library/Application Support/ragit"`
-- Windows: `Remove-Item -Recurse "$env:APPDATA\ragit"`
+- macOS: `rm -rf "$HOME/Library/Application Support/devflow"`
+- Windows: `Remove-Item -Recurse "$env:APPDATA\devflow"`

@@ -3,7 +3,7 @@
 Antes de nada, ejecuta:
 
 ```bash
-ragit doctor
+devflow doctor
 ```
 
 El comando cubre el 90 % de los problemas: config faltante, token inválido, hooks no instalados, worklogs atascados, etc.
@@ -12,7 +12,7 @@ El comando cubre el 90 % de los problemas: config faltante, token inválido, hoo
 
 ## Instalación
 
-### `command not found: ragit`
+### `command not found: devflow`
 
 El binario está en `$(go env GOPATH)/bin` pero esa ruta no está en el `PATH`.
 
@@ -22,7 +22,7 @@ El binario está en `$(go env GOPATH)/bin` pero esa ruta no está en el `PATH`.
   ```
 - **Windows** — añade `%USERPROFILE%\go\bin` al `Path` del usuario (ver [installation.md](./installation.md#windows)).
 
-Verifica: `which ragit` (macOS/Linux) o `Get-Command ragit` (PowerShell).
+Verifica: `which devflow` (macOS/Linux) o `Get-Command devflow` (PowerShell).
 
 ### `make install` falla con `go: command not found`
 
@@ -51,7 +51,7 @@ El YAML no está parseando bien o esos campos están vacíos. Comprueba indentac
 ### `GitLab API: 401 Unauthorized`
 
 - Token caducado o revocado → crea uno nuevo con scope **`api`**.
-- Host mal escrito (¿con `/api/v4`?). Debe ser sólo `https://gitlab.miempresa.com`.
+- Host mal escrito (¿con `/api/v4`?). Debe ser sólo `https://gitlab.example.com`.
 
 ### `GitLab token: faltan scopes: api`
 
@@ -59,11 +59,11 @@ Regenera el token en *User Settings → Access Tokens* marcando **api**. Los sco
 
 ### `ya existe una MR abierta para <src> → <dst>`
 
-Es informativo: la URL de la MR ya existente se incluye en el error. Haz `ragit mr ready` o continúa trabajando en esa MR.
+Es informativo: la URL de la MR ya existente se incluye en el error. Haz `devflow mr ready` o continúa trabajando en esa MR.
 
 ### `no se puede mergear automáticamente: hay conflictos`
 
-Ocurre con `ragit push --merge`. Ejecuta un `ragit get -t <target>`, resuelve conflictos, `git push` y vuelve a intentarlo (o mergea manualmente en GitLab).
+Ocurre con `devflow push --merge`. Ejecuta un `devflow get -t <target>`, resuelve conflictos, `git push` y vuelve a intentarlo (o mergea manualmente en GitLab).
 
 ### `no se pudo determinar la rama actual (HEAD detached?)`
 
@@ -94,10 +94,10 @@ Los nombres en `jira.statuses.*` deben coincidir **exactamente** con las transic
 
 ## Tracker
 
-### `ragit status` no muestra la sesión que esperaba
+### `devflow status` no muestra la sesión que esperaba
 
-- ¿Está `RAGIT_DISABLED` puesto? Compruébalo con `echo $RAGIT_DISABLED` (o `$env:RAGIT_DISABLED`).
-- ¿Están instalados los hooks? `ragit doctor` lo dirá.
+- ¿Está `DEVFLOW_DISABLED` puesto? Compruébalo con `echo $DEVFLOW_DISABLED` (o `$env:DEVFLOW_DISABLED`).
+- ¿Están instalados los hooks? `devflow doctor` lo dirá.
 - ¿El nombre de la rama casa con `branch_pattern`?
 
 ### Los worklogs no llegan a Jira
@@ -105,23 +105,23 @@ Los nombres en `jira.statuses.*` deben coincidir **exactamente** con las transic
 Se acumulan en `pending.json`:
 
 ```bash
-ragit pending           # ver
-ragit pending --retry   # reintentar
-ragit sync              # equivalente
+devflow pending           # ver
+devflow pending --retry   # reintentar
+devflow sync              # equivalente
 ```
 
 Si siguen fallando, mira el motivo concreto en la salida (permiso denegado sobre la issue, transición inválida, etc.).
 
 ### Duplicados de imputación
 
-Nunca deberían pasar: cada worklog se elimina de `pending.json` sólo si Jira responde 2xx. Si crees ver un duplicado, verifica el histórico en la propia tarea de Jira: `ragit` **añade** worklogs, nunca los edita.
+Nunca deberían pasar: cada worklog se elimina de `pending.json` sólo si Jira responde 2xx. Si crees ver un duplicado, verifica el histórico en la propia tarea de Jira: `devflow` **añade** worklogs, nunca los edita.
 
 ### Reiniciar el estado del tracker
 
-Última opción. Cierra `ragit stop` primero. Después:
+Última opción. Cierra `devflow stop` primero. Después:
 
-- macOS: `rm ~/Library/Application\ Support/ragit/data/state.json`
-- Windows: `Remove-Item $env:APPDATA\ragit\data\state.json`
+- macOS: `rm ~/Library/Application\ Support/devflow/data/state.json`
+- Windows: `Remove-Item $env:APPDATA\devflow\data\state.json`
 
 `pending.json` conviene **no borrarlo** — perderías imputaciones.
 
@@ -129,19 +129,19 @@ Nunca deberían pasar: cada worklog se elimina de `pending.json` sólo si Jira r
 
 ## Hooks
 
-### `hook/post-checkout: existe sin ragit`
+### `hook/post-checkout: existe sin devflow`
 
 Ya había un hook propio en el repo. Ejecuta:
 
 ```bash
-ragit hooks install
+devflow hooks install
 ```
 
-`ragit` concatena su bloque preservando el tuyo.
+`devflow` concatena su bloque preservando el tuyo.
 
 ### El checkout es más lento
 
-El hook llama a `ragit`, que abre `config.yaml` y toca `state.json`. Debería ser instantáneo; si notas segundos, revisa el tamaño de `pending.json` o si el disco está saturado.
+El hook llama a `devflow`, que abre `config.yaml` y toca `state.json`. Debería ser instantáneo; si notas segundos, revisa el tamaño de `pending.json` o si el disco está saturado.
 
 ---
 
@@ -164,10 +164,10 @@ Los conectores de Teams están en deprecación en algunos tenants. Alternativa: 
 
 ## ¿Aún no funciona?
 
-1. `ragit doctor`
-2. Comprueba versión: `ragit --version`
+1. `devflow doctor`
+2. Comprueba versión: `devflow --version`
 3. Recompila con la rama principal: `git pull && make install`
 4. Abre un issue con:
-   - Output completo de `ragit doctor`
+   - Output completo de `devflow doctor`
    - Comando exacto que falla
    - SO y versión de Go (`go version`)

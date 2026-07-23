@@ -300,7 +300,7 @@ func (s *Store) Stop(minSeconds, idleThresholdSeconds int) (*StopResult, error) 
 	return result, nil
 }
 
-// CurrentView es lo que muestra `ragit status` sin mutar nada (excepto el
+// CurrentView es lo que muestra `devflow status` sin mutar nada (excepto el
 // latido, que sí se actualiza).
 type CurrentView struct {
 	JiraKey        string

@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"ragit/internal/config"
+	"devflow/internal/config"
 )
 
 func newStatusCmd() *cobra.Command {
@@ -57,7 +57,7 @@ func newStatusCmd() *cobra.Command {
 				fmt.Printf("  Repo:    %s\n", repoName)
 				fmt.Printf("  Tiempo:  %s\n", fmtDuration(cur.ElapsedSeconds))
 				if cur.Paused {
-					fmt.Println("  → 'ragit restart' para reanudar")
+					fmt.Println("  → 'devflow restart' para reanudar")
 				}
 			}
 			fmt.Println()
@@ -122,28 +122,28 @@ func newStopCmd() *cobra.Command {
 			if res == nil {
 				cur, _ := store.CurrentState()
 				if cur != nil && cur.Paused {
-					fmt.Printf("[ragit] Ya está pausado: %s — %s acumulados.\n", cur.JiraKey, fmtDuration(cur.ElapsedSeconds))
+					fmt.Printf("[devflow] Ya está pausado: %s — %s acumulados.\n", cur.JiraKey, fmtDuration(cur.ElapsedSeconds))
 				} else {
-					fmt.Println("[ragit] No hay ninguna sesión activa.")
+					fmt.Println("[devflow] No hay ninguna sesión activa.")
 				}
 				return nil
 			}
 			if res.AccumulatedSeconds < 60 {
-				fmt.Printf("[ragit] Timer pausado — %s — %s acumulados (< 1m, no se imputa)\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
-				fmt.Println("        Usa 'ragit restart' para reanudar.")
+				fmt.Printf("[devflow] Timer pausado — %s — %s acumulados (< 1m, no se imputa)\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
+				fmt.Println("        Usa 'devflow restart' para reanudar.")
 				return nil
 			}
 			ok, reason := tryWorklog(cfg, store, res.JiraKey, res.AccumulatedSeconds, res.StartTime,
-				fmt.Sprintf("[ragit] Timer pausado — %s", res.Branch))
+				fmt.Sprintf("[devflow] Timer pausado — %s", res.Branch))
 			if ok {
-				fmt.Printf("[ragit] Timer pausado — %s — %s imputados ✓\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
+				fmt.Printf("[devflow] Timer pausado — %s — %s imputados ✓\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
 			} else {
-				fmt.Printf("[ragit] Timer pausado — %s — %s → guardado en pending\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
+				fmt.Printf("[devflow] Timer pausado — %s — %s → guardado en pending\n", res.JiraKey, fmtDuration(res.AccumulatedSeconds))
 				if reason != "" {
-					fmt.Printf("[ragit] Razón: %s\n", reason)
+					fmt.Printf("[devflow] Razón: %s\n", reason)
 				}
 			}
-			fmt.Println("        Usa 'ragit restart' para reanudar.")
+			fmt.Println("        Usa 'devflow restart' para reanudar.")
 			return nil
 		},
 	}
@@ -165,14 +165,14 @@ func newRestartCmd() *cobra.Command {
 			if res == nil {
 				cur, _ := store.CurrentState()
 				if cur != nil && !cur.Paused {
-					fmt.Printf("[ragit] Ya está corriendo: %s — %s\n", cur.JiraKey, fmtDuration(cur.ElapsedSeconds))
+					fmt.Printf("[devflow] Ya está corriendo: %s — %s\n", cur.JiraKey, fmtDuration(cur.ElapsedSeconds))
 				} else {
-					fmt.Println("[ragit] No hay ninguna sesión pausada.")
+					fmt.Println("[devflow] No hay ninguna sesión pausada.")
 					fmt.Println("        Haz checkout a una rama con tarea Jira para empezar.")
 				}
 				return nil
 			}
-			fmt.Printf("[ragit] Timer reanudado — %s (%s ya acumulados)\n", res.JiraKey, fmtDuration(res.PartialSeconds))
+			fmt.Printf("[devflow] Timer reanudado — %s (%s ya acumulados)\n", res.JiraKey, fmtDuration(res.PartialSeconds))
 			return nil
 		},
 	}
@@ -206,7 +206,7 @@ func newPendingCmd() *cobra.Command {
 				fmt.Printf("  %-15s  %-8s  (guardado: %s)\n", p.Task, fmtDuration(p.Seconds), saved)
 			}
 			if !retry {
-				fmt.Println("\nUsa 'ragit pending --retry' para intentar imputarlos.")
+				fmt.Println("\nUsa 'devflow pending --retry' para intentar imputarlos.")
 				return nil
 			}
 			fmt.Println("\nReintentando imputación…")

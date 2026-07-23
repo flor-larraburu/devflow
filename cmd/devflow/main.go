@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"ragit/internal/cli"
+	"devflow/internal/cli"
 )
 
 func main() {

@@ -9,7 +9,7 @@ import (
 )
 
 // MRSummary es una MR tal como la devuelve /merge_requests (lista). Incluye
-// más campos que MR para soportar `ragit mrs` y `ragit stale`.
+// más campos que MR para soportar `devflow mrs` y `devflow stale`.
 type MRSummary struct {
 	IID            int       `json:"iid"`
 	Title          string    `json:"title"`

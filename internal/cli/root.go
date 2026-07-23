@@ -6,8 +6,8 @@ var version = "0.1.0"
 
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:           "ragit",
-		Short:         "Wrapper de git para crear Merge Requests en GitLab on-prem",
+		Use:           "devflow",
+		Short:         "CLI profesional para gestión de Merge Requests en GitLab con tracking de tiempo en Jira",
 		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: true,

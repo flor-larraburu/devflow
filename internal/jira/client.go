@@ -1,5 +1,5 @@
 // Package jira es un cliente mínimo de la REST API v3 de Jira Cloud,
-// suficiente para los flujos de ragit: leer issues, imputar worklogs y
+// suficiente para los flujos de devflow: leer issues, imputar worklogs y
 // transicionar de estado.
 package jira
 

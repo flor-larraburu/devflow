@@ -1,21 +1,21 @@
 # Configuración
 
-`ragit` se configura mediante un único archivo YAML por usuario.
+`devflow` se configura mediante un único archivo YAML por usuario.
 
 ## Ubicación del archivo
 
-`ragit` usa `os.UserConfigDir()`:
+`devflow` usa `os.UserConfigDir()`:
 
 | SO      | Ruta                                                        |
 | ------- | ----------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/ragit/config.yaml`           |
-| Linux   | `~/.config/ragit/config.yaml` (o `$XDG_CONFIG_HOME/ragit/`) |
-| Windows | `%APPDATA%\ragit\config.yaml`                               |
+| macOS   | `~/Library/Application Support/devflow/config.yaml`           |
+| Linux   | `~/.config/devflow/config.yaml` (o `$XDG_CONFIG_HOME/devflow/`) |
+| Windows | `%APPDATA%\devflow\config.yaml`                               |
 
 Para saber la ruta exacta en tu equipo:
 
 ```bash
-ragit doctor
+devflow doctor
 ```
 
 Si el archivo no existe, cualquier comando que necesite configuración muestra un ejemplo completo listo para copiar y pegar.
@@ -26,9 +26,9 @@ Estado persistente del tracker, pendientes de imputar y stacks:
 
 | SO      | Ruta                                        |
 | ------- | ------------------------------------------- |
-| macOS   | `~/Library/Application Support/ragit/data/` |
-| Linux   | `~/.config/ragit/data/`                     |
-| Windows | `%APPDATA%\ragit\data\`                     |
+| macOS   | `~/Library/Application Support/devflow/data/` |
+| Linux   | `~/.config/devflow/data/`                     |
+| Windows | `%APPDATA%\devflow\data\`                     |
 
 Archivos que se generan:
 
@@ -41,19 +41,19 @@ Archivos que se generan:
 
 ```yaml
 gitlab:
-  host: https://gitlab.miempresa.com # sin barra final
+  host: https://gitlab.example.com # sin barra final
   token: glpat-xxxxxxxxxxxxxxxxxxxx # PAT con scope 'api'
 
 # Opcional — sólo necesario para los comandos que integran con Jira
 # (status / log / stop / restart / pending / sync, mr ready, push --jira…).
 jira:
-  url: https://miempresa.atlassian.net
-  user: yo@empresa.com
+  url: https://your-company.atlassian.net
+  user: user@example.com
   token: ATATT... # API token de Jira
   statuses:
     in_progress: 'En progreso' # se aplica al hacer checkout a una rama con key
-    in_review: 'En revisión' # se aplica con 'ragit mr ready'
-    in_review_draft: '' # se aplica con 'ragit push --jira' (opcional)
+    in_review: 'En revisión' # se aplica con 'devflow mr ready'
+    in_review_draft: '' # se aplica con 'devflow push --jira' (opcional)
     done: 'Hecho'
 
 defaults:
@@ -66,7 +66,7 @@ tracker:
   idle_threshold_minutes: 60 # inactividad que se descuenta
 
 stale:
-  hours: 48 # umbral para 'ragit stale'
+  hours: 48 # umbral para 'devflow stale'
   notify_channel: '' # ver notifications.md
 ```
 
@@ -74,11 +74,11 @@ stale:
 
 ### GitLab — Personal Access Token
 
-1. Inicia sesión en tu GitLab (p. ej. `https://gitlab.miempresa.com`).
+1. Inicia sesión en tu GitLab (p. ej. `https://gitlab.example.com`).
 2. Esquina superior derecha → haz clic en tu avatar → **Edit profile**.
 3. Menú lateral izquierdo → **Access Tokens** → **Add new token**.
 4. Rellena:
-   - **Token name**: cualquier nombre identificativo, p. ej. `ragit`.
+   - **Token name**: cualquier nombre identificativo, p. ej. `devflow`.
    - **Expiration date**: pon la caducidad más larga que permita tu política.
    - **Scopes**: marca **`api`** ✓ (es el único scope necesario).
 5. Pulsa **Create personal access token**.
@@ -92,7 +92,7 @@ Aplica a **Jira Cloud** (atlassian.net). Si usas Jira Server/DC, usa en cambio t
 1. Ve a <https://id.atlassian.com/manage-profile/security/api-tokens>  
    (o: avatar → **Manage account** → pestaña **Security** → **API tokens**).
 2. Pulsa **Create API token**.
-3. Ponle un nombre (p. ej. `ragit`) y pulsa **Create**.
+3. Ponle un nombre (p. ej. `devflow`) y pulsa **Create**.
 4. Copia el token que aparece (empieza por `ATATT`).  
    ⚠ Solo se muestra **una vez** — guárdalo antes de cerrar el diálogo.
 
@@ -113,9 +113,9 @@ El campo `user` debe ser el **email** de tu cuenta Atlassian (el mismo con el qu
 
 Si no se define, todos los comandos siguen funcionando salvo:
 
-- `ragit stop`, `ragit restart`, `ragit status`, `ragit log`, `ragit pending`, `ragit sync`
-- `ragit mr ready`
-- `ragit push --jira` (o auto-Jira si la rama coincide con `branch_pattern`)
+- `devflow stop`, `devflow restart`, `devflow status`, `devflow log`, `devflow pending`, `devflow sync`
+- `devflow mr ready`
+- `devflow push --jira` (o auto-Jira si la rama coincide con `branch_pattern`)
 
 | Campo        | Descripción                                                                               |
 | ------------ | ----------------------------------------------------------------------------------------- |
@@ -155,12 +155,12 @@ Si no se define, todos los comandos siguen funcionando salvo:
 
 | Variable         | Efecto                                                                                                                            |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `RAGIT_DISABLED` | Si está definida (a cualquier valor), los git hooks no llaman a `ragit`. Útil para operaciones puntuales que no deben trackearse. |
+| `DEVFLOW_DISABLED` | Si está definida (a cualquier valor), los git hooks no llaman a `devflow`. Útil para operaciones puntuales que no deben trackearse. |
 
 Ejemplo:
 
 ```bash
-RAGIT_DISABLED=1 git checkout main
+DEVFLOW_DISABLED=1 git checkout main
 ```
 
 ## Buenas prácticas de seguridad

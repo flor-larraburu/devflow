@@ -3,11 +3,11 @@ package cli
 import (
 	"fmt"
 
-	"ragit/internal/config"
-	"ragit/internal/git"
-	"ragit/internal/gitlab"
-	"ragit/internal/jira"
-	"ragit/internal/tracker"
+	"devflow/internal/config"
+	"devflow/internal/git"
+	"devflow/internal/gitlab"
+	"devflow/internal/jira"
+	"devflow/internal/tracker"
 )
 
 // trackerStore devuelve un Store apuntando al DataDir.
@@ -89,7 +89,7 @@ func transitionIfConfigured(cfg *config.Config, jiraKey, statusName string) {
 		return
 	}
 	if err := cli.Transition(jiraKey, statusName); err != nil {
-		fmt.Printf("[ragit] Aviso: no se pudo transicionar %s a %q: %v\n", jiraKey, statusName, err)
+		fmt.Printf("[devflow] Aviso: no se pudo transicionar %s a %q: %v\n", jiraKey, statusName, err)
 	}
 }
 
