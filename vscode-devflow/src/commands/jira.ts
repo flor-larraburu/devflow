@@ -34,13 +34,16 @@ export async function jiraCreateCommand(): Promise<void> {
           message = `Issue ${keyMatch[1]} creado`;
         }
 
-        const action = await vscode.window.showInformationMessage(
-          message,
-          urlMatch ? 'Abrir en Jira' : undefined
-        );
-
-        if (action && urlMatch) {
-          vscode.env.openExternal(vscode.Uri.parse(urlMatch[0]));
+        if (urlMatch) {
+          const action = await vscode.window.showInformationMessage(
+            message,
+            'Abrir en Jira'
+          );
+          if (action) {
+            vscode.env.openExternal(vscode.Uri.parse(urlMatch[0]));
+          }
+        } else {
+          vscode.window.showInformationMessage(message);
         }
 
         // Refrescar stack (se creó una rama nueva)
